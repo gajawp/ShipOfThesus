@@ -38,7 +38,10 @@ All commands run from the repository root.
 # 3. RQ1: feature-family decay vs. meaning (~6 min first time, then cached)
 .venv/bin/python -m src.run_rq1
 
-# 4. Explore results
+# 4. RQ2: attribution decay T0 -> T3 (~45 min on a laptop CPU first time, then cached)
+.venv/bin/python -m src.run_rq2
+
+# 5. Explore results
 .venv/bin/jupyter notebook notebooks/
 ```
 
@@ -56,16 +59,17 @@ All commands run from the repository root.
 │   ├── raw/<dataset>/            corpus CSVs (not committed)
 │   ├── processed/                t0_human/, t1–t3_paraphrased/, train/  (Parquet, regenerable)
 │   └── metadata/                 dataset_splits.json, paraphraser_labels.json
-├── notebooks/                    01 exploration → 05 attribution
+├── notebooks/                    01 exploration → 07 Update 2 (RQ1 refresh, RQ2)
 ├── src/
 │   ├── data/                     load_data, preprocess, split_data, wordnet_baseline
 │   ├── features/                 lexical, stylometric, syntactic, profiles, semantic*
 │   ├── similarity/               bleu_rouge, bertscore, sbert_similarity
-│   ├── attribution/              train_classifier*, evaluate_decay*, paraphraser_id*
+│   ├── attribution/              train_classifier, evaluate_decay, paraphraser_id*
 │   ├── visualization/            decay_plots, trajectory_plots, tsne_umap*
 │   ├── utils/                    config (paths, constants), metrics, helpers
 │   ├── run_baseline.py           Weeks 1–4: similarity + stylometry baseline
-│   └── run_rq1.py                Weeks 7–8: RQ1 feature-family decay analysis
+│   ├── run_rq1.py                Weeks 7–8: RQ1 feature-family decay analysis
+│   └── run_rq2.py                Weeks 9–10: RQ2 attribution decay
 ├── experiments/                  baseline_results/, stylometry_results/, attribution_results/
 ├── figures/                      decay_curves/, tsne_plots/, attribution_charts/
 ├── streamlit_app/                decay dashboard* (optional)
@@ -98,10 +102,18 @@ See [data/processed/README.md](data/processed/README.md).
 | `figures/decay_curves/<paraphraser>/` | Decay curve, feature evolution, heatmap, semantic vs. stylistic, `linguistic_delta.png` (RQ1) |
 | `experiments/stylometry_results/rq1/` | RQ1: retention per feature family (with CIs), decay ranking, statistical tests, feature shifts |
 | `figures/decay_curves/retention_heatmap.png` | RQ1: retention at T3, feature family × paraphraser |
+| `experiments/baseline_results/sbert_chunking_effect.csv` | SBERT before (truncated at 256 word pieces) and after chunked encoding |
+| `experiments/attribution_results/` | RQ2: tuning, macro-F1 decay, point of no return, confusion matrices, attraction to the paraphraser's own model |
+| `figures/attribution_charts/` | RQ2: attribution decay, Human-vs-AI decay, confusion matrices |
 
-**RQ1 (preliminary):** style is replaced long before meaning. After one LLM pass, lexical and
-syntactic feature families have moved 55–90% of the way to an unrelated author's style while
-79–88% of the meaning is retained; the syntactic skeleton goes as fast as the lexical skin.
+**RQ1:** style is replaced long before meaning. After one LLM pass, lexical and syntactic feature
+families have moved 55–90% of the way to an unrelated author's style while 81–89% of the meaning is
+retained; the syntactic skeleton goes as fast as the lexical skin.
+
+**RQ2 (preliminary):** attribution models trained on un-paraphrased text (macro-F1 0.73 on originals,
+chance 0.14) keep only 22–27% of their above-chance signal after one ChatGPT pass, so the point of no
+return is T1 for ChatGPT and DIPPER and T2 for PaLM2. Misattributed texts flow to the paraphraser's own
+model: after three ChatGPT rounds 61% of human-written texts are attributed to OpenAI.
 
 See [experiments/README.md](experiments/README.md) and [docs/weekly_progress.md](docs/weekly_progress.md).
 

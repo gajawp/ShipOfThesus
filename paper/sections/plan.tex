@@ -1,0 +1,23 @@
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Final Stage Plan}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\noindent\textbf{Weeks 11--12: Paraphraser fingerprints (RQ3).} The error analysis suggests that
+ChatGPT replaces the author's signature with its own. We will train a classifier to identify the
+paraphraser from T1--T3 text (six usable settings, key-level split so no document is seen in both
+training and test) and test whether its signature strengthens with each round. Identity
+trajectories will be shown with t-SNE, each paired with a quantitative cluster-separation score.
+
+\noindent\textbf{Weeks 11--12: Completing RQ2.} Add a fine-tuned RoBERTa attribution model (Colab
+GPU) to test whether a neural model resists paraphrasing better than stylometry and character
+n-grams, and analyse the LLM-written originals separately: does a model's own paraphrase keep its
+text attributable (OpenAI under ChatGPT, PaLM under PaLM2)?
+
+\noindent\textbf{Robustness.} Paraphrases are shorter than their originals, which makes their
+style profiles noisier, so we will add a length-matched baseline for the RQ1 distances. The
+analysis uses a small spaCy parser and a heuristic syllable count, and DIPPER (high) chains remain
+unusable as released.
+
+\noindent\textbf{Weeks 13--14: Synthesis.} A single decay figure that puts style, meaning,
+entities, attribution and paraphraser fingerprint on one T0--T3 axis; the final paper; and a
+reproducible repository.

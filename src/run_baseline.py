@@ -151,6 +151,28 @@ def run_pipeline(paraphrasers, small=False, use_bertscore=True):
     print("=" * 60)
 
 
+def compare_only(paraphrasers, dirs=FULL_DIRS):
+    """Rebuild the comparison tables and trajectory figure from saved per-paraphraser outputs
+    (e.g. after running paraphrasers one at a time)."""
+    metrics, domains, features = [], [], []
+    for p in paraphrasers:
+        mdir, fdir = os.path.join(dirs["metrics"], p), os.path.join(dirs["features"], p)
+        metrics.append(pd.read_csv(os.path.join(mdir, "semantic_metrics.csv")).assign(paraphraser=p))
+        for f in sorted(os.listdir(mdir)):
+            if f.startswith("semantic_metrics_"):
+                dom = f[len("semantic_metrics_"):-len(".csv")]
+                domains.append(pd.read_csv(os.path.join(mdir, f)).assign(domain=dom, paraphraser=p))
+        features.append(pd.read_csv(os.path.join(fdir, "stylometric_features.csv")).assign(paraphraser=p))
+    metrics = _first(pd.concat(metrics), "paraphraser")
+    metrics.to_csv(os.path.join(dirs["metrics"], "paraphraser_comparison.csv"), index=False)
+    _first(pd.concat(domains), "paraphraser", "domain").to_csv(
+        os.path.join(dirs["metrics"], "domain_comparison.csv"), index=False)
+    _first(pd.concat(features), "paraphraser").to_csv(
+        os.path.join(dirs["features"], "feature_comparison.csv"), index=False)
+    plot_paraphraser_trajectories(metrics, os.path.join(dirs["figures"], "paraphraser_trajectories.png"))
+    print(f"Comparison tables rebuilt for {len(paraphrasers)} paraphrasers")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--paraphraser", default="chatgpt",
@@ -162,7 +184,12 @@ if __name__ == "__main__":
                         help="Quick run with the first 20 docs per domain (for testing)")
     parser.add_argument("--no-bertscore", action="store_true",
                         help="Skip BERTScore computation (faster)")
+    parser.add_argument("--compare-only", action="store_true",
+                        help="Only rebuild comparison tables from saved per-paraphraser results")
     args = parser.parse_args()
 
     paraphrasers = PARAPHRASERS + ["wordnet"] if args.all else [args.paraphraser]
-    run_pipeline(paraphrasers, small=args.small, use_bertscore=not args.no_bertscore)
+    if args.compare_only:
+        compare_only(PARAPHRASERS + ["wordnet"])
+    else:
+        run_pipeline(paraphrasers, small=args.small, use_bertscore=not args.no_bertscore)
