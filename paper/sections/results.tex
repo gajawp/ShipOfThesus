@@ -65,8 +65,9 @@ zero retention), lexical richness for DIPPER, which simplifies, and tree depth f
 splits sentences (18.3$\to$12.7 words).
 
 \textbf{Entities are content planks that do get replaced.} Exact-match named entities are a
-stricter content test than SBERT. Over all 19{,}174 article--source pairs, one ChatGPT pass keeps 63\% of the original entities (recall
-0.63) and 77\% of its entities come from T0 (precision 0.77). Paraphrasing 100\% instead of 25\% of
+stricter content test than SBERT. Over the 17{,}535 of 19{,}174 article--source pairs whose T0 contains an entity, one ChatGPT pass
+keeps 63\% of the original entities (recall 0.63), and of the pairs whose T1 also contains one,
+77\% of its entities come from T0 (precision 0.77); Pegasus numbers are means over the seven domains. Paraphrasing 100\% instead of 25\% of
 sentences (Pegasus full vs.\ slight) costs far more recall (0.89$\to$0.56) than precision
 (0.97$\to$0.85) in all seven domains: wider rewriting mainly \emph{drops} specifics rather than
 inventing them. DIPPER (high) keeps 4\% of entities, confirming its outputs are unrelated text.
@@ -106,7 +107,8 @@ model reaches macro-F1 0.73 and the stylometric SVM 0.65 (chance 0.14), matching
 scores (0.74, 0.67), so the train files transfer to unseen documents. One ChatGPT pass cuts this to
 0.27 and 0.28 (Figure~\ref{fig:attribution}): about three quarters of the above-chance signal is
 gone, and the point of no return is \textbf{T1} for ChatGPT and DIPPER and T2 for PaLM2
-(Table~\ref{tab:ponr}). As in RQ1, the loss is front-loaded: 75--90\% of the three-round loss of ChatGPT, PaLM2
+(Table~\ref{tab:ponr}). Bootstrapping chains (200 resamples, by document) gives 95\% CIs of at most $\pm$0.015 on $A$ for the character model (e.g.\ ChatGPT T1 0.22, CI 0.21--0.23; PaLM2 T1 0.54, 0.53--0.55; PaLM2 T2 0.46, 0.45--0.47), so the point of no return for ChatGPT, DIPPER and PaLM2 is not a sampling artefact. Pegasus-full is borderline: its $A_{\mathrm{T2}}$ (character model, 0.49, CI 0.48--0.51) and $A_{\mathrm{T3}}$ (SVM, 0.49, CI 0.48--0.51) straddle the 0.5 cut-off.
+As in RQ1, the loss is front-loaded: 75--90\% of the three-round loss of ChatGPT, PaLM2
 and DIPPER happens at T1. Conservative settings (DIPPER-low, Pegasus-slight) leave the author
 recognisable through T3. ChatGPT and PaLM2 keep the same meaning (SBERT 0.889 vs.\ 0.888 at T3), yet attribution
 retention at T1 is 0.22 for ChatGPT and 0.54 for PaLM2, so identity and meaning come apart.
@@ -190,11 +192,12 @@ document-level split).}
 We sample 1{,}200 documents, take their T1--T3 outputs from six paraphrasers (18 texts per
 document, 21{,}600 in all), and split by document so no document is in both train and test. Using 280 style
 features (no length), gradient boosting reaches 57.5\% accuracy (macro-F1 0.56) against 17\%
-chance; logistic regression gets 56.6\%. Syntax alone gives 50\%, function words and lexical
+chance on the main split; logistic regression gets 56.6\%. Syntax alone gives 50\%, function words and lexical
 richness 53\%, lexical diversity alone 31\% and length alone 20\%. ChatGPT is recognised best
 (recall 0.83), Pegasus-full (0.76) and DIPPER (0.71) next; PaLM2 (0.42), Pegasus-slight (0.40) and
 DIPPER-low (0.33) are confused with each other and with their siblings: grouped into four model
 families the accuracy is 70\% (majority baseline 33\%). Accuracy rises with the round, from 53\%
 at T1 to 59\% at T2 and 61\% at T3, so the signature strengthens as text is paraphrased
-repeatedly. This is a single split without confidence intervals; we will repeat it over several
-splits.
+repeatedly. Over ten different document-level splits, gradient boosting scores 57.1\% on average
+(s.d.\ 0.6, range 56.4--58.3\%) and logistic regression 56.2\% (range 55.1--57.2\%), so the 57.5\%
+above is not a lucky split.
