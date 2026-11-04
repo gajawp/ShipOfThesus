@@ -1,0 +1,13 @@
+features,model,n_features,accuracy,macro_f1
+length only,logistic regression,1,0.18296296296296297,0.11405641165457799
+length only,gradient boosting,1,0.20296296296296296,0.18783642740168546
+lexical diversity,logistic regression,2,0.2751851851851852,0.23138378284437677
+lexical diversity,gradient boosting,2,0.30648148148148147,0.26666611920150607
+lexical + function words,logistic regression,212,0.5118518518518519,0.49961564164213224
+lexical + function words,gradient boosting,212,0.5303703703703704,0.517722756716631
+syntax,logistic regression,68,0.49666666666666665,0.48111000829675143
+syntax,gradient boosting,68,0.4998148148148148,0.4832512463946763
+style (no length),logistic regression,280,0.5659259259259259,0.55807322406971
+style (no length),gradient boosting,280,0.5748148148148148,0.5627085046402118
+style + length,logistic regression,281,0.5666666666666667,0.5587535898454686
+style + length,gradient boosting,281,0.565,0.5526537115658835
