@@ -9,7 +9,7 @@ key in common with training). Two models (src/attribution/train_classifier.py) x
 
 Outputs (experiments/attribution_results/):
   tuning.csv               validation macro-F1 for every C
-  predictions_<model>.parquet  one prediction per text and task (cache; not committed)
+  predictions_<model>.parquet  one prediction per text and task (reloaded instead of re-scoring)
   models/                  fitted featurisers and classifiers (cache; not committed)
   decay.csv                macro-F1, accuracy, per-class recall, attribution retention
   point_of_no_return.csv   first generation where attribution retention < 0.5

@@ -55,4 +55,4 @@ first generation with A < 0.5.
 | `decay_by_domain.csv` | 7-way macro-F1 per domain at T0 and T3 |
 | `confusion.csv` | Row-normalised confusion matrices: originals, ChatGPT T3, PaLM2 T3 |
 | `attraction.csv` | Share of other sources' texts attributed to OpenAI / PaLM, per paraphraser × generation |
-| `predictions_<model>.parquet`, `models/` | Caches (not committed) |
+| `predictions_<model>.parquet` | One prediction per text, model and task (≈720k rows); `models/` (fitted models) is a cache, not committed |
