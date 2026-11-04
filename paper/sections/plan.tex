@@ -2,11 +2,9 @@
 \section{Final Stage Plan}
 %% ─────────────────────────────────────────────────────────────────────────────
 
-\noindent\textbf{Weeks 11--12: Paraphraser fingerprints (RQ3).} The error analysis suggests that
-ChatGPT replaces the author's signature with its own. We will train a classifier to identify the
-paraphraser from T1--T3 text (six usable settings, key-level split so no document is seen in both
-training and test) and test whether its signature strengthens with each round, with t-SNE plots
-paired with cluster-separation scores.
+\noindent\textbf{Weeks 11--12: Strengthening RQ3.} The fingerprint classifier is a single split;
+we will repeat it over several splits for confidence intervals, test whether it transfers across
+domains, and compare it with an open-set attribution model.
 
 \noindent\textbf{Weeks 11--12: Completing RQ2.} Add a fine-tuned RoBERTa attribution model (Colab
 GPU) to test whether a neural model resists paraphrasing better than stylometry and character

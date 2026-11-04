@@ -108,8 +108,8 @@ scores (0.74, 0.67), so the train files transfer to unseen documents. One ChatGP
 gone, and the point of no return is \textbf{T1} for ChatGPT and DIPPER and T2 for PaLM2
 (Table~\ref{tab:ponr}). As in RQ1, the loss is front-loaded: 75--90\% of the three-round loss of ChatGPT, PaLM2
 and DIPPER happens at T1. Conservative settings (DIPPER-low, Pegasus-slight) leave the author
-recognisable through T3. The paraphraser that best preserves meaning (ChatGPT) is the one that
-erases attribution most, so identity and meaning come apart.
+recognisable through T3. ChatGPT and PaLM2 keep the same meaning (SBERT 0.889 vs.\ 0.888 at T3), yet attribution
+retention at T1 is 0.22 for ChatGPT and 0.54 for PaLM2, so identity and meaning come apart.
 
 \textbf{Human authors are relabelled as AI.} In the Human-vs.-AI task the share of human-written
 texts still labelled Human falls from 0.63 at T0 to 0.41 after one ChatGPT pass and to 0.30 after
@@ -123,15 +123,78 @@ originals and after three ChatGPT rounds. Paraphrased texts of every source flow
 \label{fig:confusion}
 \end{figure*}
 
-\textbf{Error analysis: identity is replaced, not just erased.} The confusion matrices
+\textbf{Error analysis: is identity replaced, not just erased?} The confusion matrices
 (Figure~\ref{fig:confusion}) show where the texts go. After three ChatGPT rounds, 61\% of
 human-written texts and 64\% of all non-OpenAI texts are attributed to OpenAI, against 3\% on the
 originals; no other paraphraser sends more than 16\% there. PaLM2 paraphrasing pulls texts towards
 PaLM (6\%$\to$26\%), but Pegasus-full (20\%) and DIPPER (17\%) do so too, so that label partly
-acts as a generic ``paraphrased'' class. ChatGPT stamps its own signature on the text, which is
-direct support for RQ3. The collapse holds in every domain: ChatGPT T3 macro-F1
+acts as a generic ``paraphrased'' class. This is consistent with ChatGPT stamping its own signature on the text; the direct test is RQ3
+(Section~\ref{sec:rq3}). The collapse holds in every domain: ChatGPT T3 macro-F1
 is 0.18--0.25 in all seven, from 0.66--0.83 on originals.
 
 \textbf{Preliminary answer to RQ2.} Attribution becomes unreliable at the \emph{first} LLM
 paraphrase for ChatGPT and DIPPER and at the second for PaLM2; later rounds add little. Only
 paraphrasers that leave most sentences untouched keep the author recognisable to T3.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Style Shift: POS Tags and Tree Depth}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{decay_curves/pos_depth_shift.png}
+\caption{Relative change from Human T0 to T3 in POS-tag shares and mean dependency-tree depth
+(700 Human documents; 95\% bootstrap CIs over documents).}
+\label{fig:posdepth}
+\end{figure}
+
+Paraphrasing shifts the grammar, but differently for each paraphraser (Figure~\ref{fig:posdepth}).
+ChatGPT writes fewer pronouns ($-18\%$) and more nouns ($+9\%$) and adjectives ($+10\%$); PaLM2
+drops adverbs ($-21\%$); DIPPER swaps proper nouns ($-32\%$) for determiners ($+27\%$) and
+pronouns ($+10\%$). The WordNet baseline keeps sentence structure (tree depth $-2\%$) but changes
+the POS mix (verbs $-11\%$, adverbs $-12\%$, nouns $+9\%$). Mean tree depth rises for ChatGPT
+($+9\%$) and PaLM2 ($+5\%$), whose sentences become more nested, and is unchanged for DIPPER
+(CI $-2.4$ to $+0.8\%$). Only adverbs and proper nouns fall for all four paraphrasers.
+
+\subsection{Identity Trajectory}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{tsne_plots/identity_trajectory_pca.png}
+\caption{Identity trajectory of 700 Human documents T0$\to$T3 in a PCA of the z-scored style space
+(18\% of variance), fitted on Human T0 and 7{,}000 LLM-written originals (grey).}
+\label{fig:trajectory}
+\end{figure*}
+
+If paraphrasing moved text into a compressed ``machine region'', Human texts should end up close
+to LLM originals and more alike one another. They do not (Figure~\ref{fig:trajectory}). Texts
+leave the Human region: the centroid distance from Human T0 grows to 3.3 for ChatGPT (95\% CI
+3.2--3.5), 2.1 for PaLM2 and 3.0 for DIPPER. But the distance to the machine centroid grows too
+(1.4 at T0, 3.9 for ChatGPT at T3), and the share of texts nearer the machine centroid
+\emph{falls} from 38\% to 20\% (ChatGPT). Diversity barely changes: the mean distance to the
+generation centroid moves $-3\%$ for ChatGPT and $+2\%$ for DIPPER. The clouds overlap
+(silhouette vs.\ Human T0 0.01--0.02) and the 2-D PCA keeps only 18\% of the variance, so the
+picture is a sketch; the numbers are computed in the full space with |z| capped at 5. Paraphrased
+text is therefore a third region, not the machine region.
+
+\subsection{RQ3 (Initial): The Paraphraser Leaves a Fingerprint}
+\label{sec:rq3}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{attribution_charts/paraphraser_confusion.png}
+\caption{Identifying the paraphraser from style features alone (6 classes; gradient boosting,
+document-level split).}
+\label{fig:fingerprint}
+\end{figure}
+
+We sample 1{,}200 documents, take their T1--T3 outputs from six paraphrasers (18 texts per
+document, 21{,}600 in all), and split by document so no document is in both train and test. Using 280 style
+features (no length), gradient boosting reaches 57.5\% accuracy (macro-F1 0.56) against 17\%
+chance; logistic regression gets 56.6\%. Syntax alone gives 50\%, function words and lexical
+richness 53\%, lexical diversity alone 31\% and length alone 20\%. ChatGPT is recognised best
+(recall 0.83), Pegasus-full (0.76) and DIPPER (0.71) next; PaLM2 (0.42), Pegasus-slight (0.40) and
+DIPPER-low (0.33) are confused with each other and with their siblings: grouped into four model
+families the accuracy is 70\% (majority baseline 33\%). Accuracy rises with the round, from 53\%
+at T1 to 59\% at T2 and 61\% at T3, so the signature strengthens as text is paraphrased
+repeatedly. This is a single split without confidence intervals; we will repeat it over several
+splits.

@@ -1,0 +1,634 @@
+%%
+%% ACM SIG Proceedings Template
+%% Project Report (Weeks 1-8)
+%% Single-file version: sections and bibliography are inlined.
+%% Upload the three figure PNGs alongside (in figures/decay_curves/... or the same folder).
+%% Team 5: The Paradox of Authorial Identity
+%%
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{enumitem}
+\graphicspath{{../figures/}{figures/}{./}}
+\setlength{\emergencystretch}{3em}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{The Paradox of Authorial Identity: Measuring Style Decay
+and Semantic Retention Under Iterative LLM Paraphrasing}
+
+\author{Preethi Gajawada}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{gajawada.p@northeastern.edu}
+
+\author{Tanmayee Durga Bulusu}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{bulusu.t@northeastern.edu}
+
+\author{Madhu Babu Cherukuri}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{cherukuri.m@northeastern.edu}
+
+\author{Teja Papadasu}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{papadasu.t@northeastern.edu}
+
+\begin{abstract}
+A machine paraphrase keeps \emph{what} a text says while rewriting \emph{how} it says it. We ask
+a Ship-of-Theseus question for authorship: after three rounds of LLM paraphrasing, does a document
+still carry its author's identity? On 700 human-written documents from seven domains of the Ship of
+Theseus corpus, paraphrased by seven LLM settings and a rule-based baseline, we find that wording
+is replaced in a single pass while meaning is largely kept. Comparing ten lexical, syntactic and
+semantic feature families on a common scale (retention relative to an unrelated document), style is
+replaced long before meaning: the syntactic skeleton goes as fast as the lexical skin, and each
+paraphraser overwrites the author's style with its own.
+\end{abstract}
+
+\maketitle
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Problem Description}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+A machine paraphrase preserves \emph{what} a text says while rewriting \emph{how} it says it.
+Applied repeatedly, this poses the Ship of Theseus question for authorship: after a document
+has been paraphrased three times by a large language model, whose text is it?
+Authorship attribution, machine-generated text (MGT) detection, plagiarism analysis, and
+forensic provenance all assume a stable stylistic signal survives in a document; paraphrasing
+cheaply defeats that assumption.
+
+We therefore measure identity decay \emph{quantitatively} rather than as a single pass/fail
+outcome, tracking generation by generation which linguistic properties are destroyed first and
+which persist. Three questions organize the work:
+\textbf{(RQ1)} Which stylometric features decay before semantic content does?
+\textbf{(RQ2)} At which generation does authorship attribution become unreliable?
+\textbf{(RQ3)} Does the paraphraser leave a recoverable fingerprint, so that authorial identity
+is not merely erased but \emph{replaced}?
+Our contribution is a decay curve that separates human-author signal loss from model-fingerprint gain.
+Code, data pipeline and results: \url{https://github.com/gajawp/ShipOfThesus}.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Background}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\paragraph{Iterative paraphrasing and authorship.}
+In the work done by Tripto et al.~\cite{tripto2024ship} at ACL 2024, the authors ask whether a
+text keeps its authorship after repeated paraphrasing. They apply four paraphrasers (ChatGPT,
+PaLM2, Pegasus, DIPPER) three times over seven datasets and re-run attribution and
+machine-generated-text (MGT) detectors at each generation. Attribution accuracy degrades with
+every round, but only aggregate accuracy is reported, so \emph{which} features decay is never
+isolated---the gap our work addresses.
+
+\paragraph{Paraphrase as an evasion attack.}
+In the work done by Krishna et al.~\cite{krishna2023paraphrasing} at NeurIPS 2023, the concern is
+the robustness of AI-text detectors. They train DIPPER, an 11B-parameter discourse-level
+paraphraser with controllable lexical and order diversity, and propose a retrieval defense. One
+DIPPER pass drives DetectGPT and GPTZero toward chance, but the defense assumes the generating API
+logs its outputs.
+
+\paragraph{Zero-shot MGT detection.}
+In the work done by Mitchell et al.~\cite{mitchell2023detectgpt} at ICML 2023, the goal is to
+detect generated text without labeled data. DetectGPT compares a text's log-likelihood with that of
+small perturbations of it, exploiting negative curvature of the model's probability surface. It
+beats prior zero-shot baselines but needs white-box likelihoods and collapses under paraphrasing.
+
+\paragraph{Attribution across neural generators.}
+In the work done by Uchendu et al.~\cite{uchendu2020authorship} at EMNLP 2020, authorship
+attribution is extended from human writers to neural text generators. They benchmark stylometric,
+deep-learning and transformer classifiers on three attribution tasks over nineteen generators.
+Generators are separable, but only single-pass text is tested, leaving open whether signatures
+survive rewriting.
+
+\paragraph{Content-independent author representations.}
+In the work done by Rivera-Soto et al.~\cite{riverasoto2021learning} at EMNLP 2021, the question is
+whether one authorship representation transfers across domains. They train a Transformer encoder
+contrastively on Reddit, Amazon and fan-fiction so that same-author documents embed together. The
+embeddings transfer well but remain sensitive to topic overlap, a style--content confound that our
+fixed-source design removes.
+
+\paragraph{Measuring semantic retention.}
+In the work done by Zhang et al.~\cite{zhang2020bertscore} at ICLR 2020, the problem is evaluating
+generated text beyond $n$-gram overlap. BERTScore greedily matches candidate and reference tokens
+by contextual-embedding similarity. It tracks human adequacy judgments far better than
+BLEU~\cite{papineni2002bleu}, but it is blind to style, so we pair it with explicit stylometry.
+
+\paragraph{Distributional gap between neural and human text.}
+In the work done by Pillutla et al.~\cite{pillutla2021mauve} at NeurIPS 2021, the problem is
+measuring how far a model's text distribution is from human text. MAUVE compares the two
+distributions in an embedding space using divergence frontiers. It correlates well with human
+quality judgments, but it scores whole corpora, not individual documents, so it cannot trace one
+text's identity across generations.
+
+\paragraph{Watermarking LLM outputs.}
+In the work done by Kirchenbauer et al.~\cite{kirchenbauer2023watermark} at ICML 2023, the goal is
+to make LLM text verifiably detectable. They bias sampling toward a pseudo-random ``green'' token
+list and detect it with a statistical test. The watermark survives light edits but weakens under
+paraphrasing, which motivates asking whether the paraphraser leaves a fingerprint of its own (RQ3).
+
+\paragraph{Detection and human judgment.}
+In the work done by Ippolito et al.~\cite{ippolito2020automatic} at ACL 2020, the authors study how
+decoding strategy affects human and automatic detection of generated text. They benchmark three
+sampling methods with expert human raters and fine-tuned BERT classifiers. Sampling that fools
+humans makes text easier for classifiers to detect, so both are needed; yet both rely on surface
+cues that a paraphrase rewrites.
+
+\paragraph{Visual statistical detection.}
+In the work done by Gehrmann et al.~\cite{gehrmann2019gltr} at ACL 2019 (System Demonstrations),
+the goal is to help humans spot generated text. GLTR colours each token by its rank under a
+language model, exposing unusually predictable text. It raised human detection rates from 54\% to
+72\%, but its token-level signal is exactly what a paraphrase replaces.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Dataset}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{The Ship of Theseus Corpus}
+
+We use the paraphrased corpus released by Tripto et al.~\cite{tripto2024ship}, organised along
+three axes:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
+  \item \textbf{Seven datasets (domains):} XSUM (BBC news), Yelp (reviews), CMV (Reddit
+        ChangeMyView opinions), ELI5 (Reddit explanatory answers), SciGen (scientific text),
+        TLDR (Reddit summaries) and WP (Reddit WritingPrompts stories).
+  \item \textbf{Seven sources} that wrote the original T0: Human and six LLMs (OpenAI, LLaMA,
+        PaLM, Tsinghua, BigScience, Eleuther-AI) prompted with the first 30 tokens of the human
+        text, so human and LLM texts from one prompt share a document \texttt{key}.
+  \item \textbf{Seven paraphraser settings} of four models, each applied three times
+        (T0$\to$T1$\to$T2$\to$T3): ChatGPT (GPT-3.5-turbo), PaLM2, Pegasus~\cite{zhang2020pegasus}
+        (\emph{full}: every sentence; \emph{slight}: 25\% of sentences) and
+        DIPPER~\cite{krishna2023paraphrasing} (default, \emph{low} and \emph{high} diversity).
+\end{itemize}
+Each dataset has two files (14 in total). The \textbf{paraphrased} file
+($\approx$420k rows) holds every original with its 21 paraphrases, with columns
+\texttt{source}, \texttt{key}, \texttt{text} and \texttt{version\_name}
+(\texttt{original}, \texttt{chatgpt}, \texttt{chatgpt\_chatgpt}, \ldots). The \textbf{train} file
+($\approx$19.5k rows) holds un-paraphrased texts from the same sources; we verified that it shares
+no key with the paraphrased file. The paraphrased files serve RQ1, RQ3 and the RQ2 test set; the
+train files train the RQ2 attribution models. As a controlled reference we add a rule-based
+\textbf{WordNet} baseline that replaces 25/38/50\% of content words with same-POS synonyms at
+T1/T2/T3.
+
+\subsection{Preprocessing}
+
+All 14 files pass through one logged pipeline (\url{src/data/preprocess.py}):
+\textbf{(1) Cleaning}: HTML entities decoded, Unicode NFKC-normalised, curly quotes and dashes
+mapped to ASCII, whitespace collapsed. Sources format text differently (DIPPER outputs begin with
+a space; some models emit curly quotes), so without this step punctuation features would measure
+formatting rather than style; $\approx$44\% of rows changed. We deliberately do \emph{not}
+lower-case, remove stop-words, stem or truncate, since that would destroy the stylistic signal
+under study.
+\textbf{(2) Chain alignment}: one row per (source, key) with T0 and all 21 paraphrases, keeping
+only documents complete for all seven settings so every paraphraser is compared on the same texts
+(retention 90--97\%; SciGen 58\% and WP 69\% because many PaLM chains are missing).
+\textbf{(3) Length filter}: T0 under 30 words removed ($\approx$2\%).
+\textbf{(4) Sanity checks}: T1 outputs sharing $<$10\% of their words with T0 are flagged. This
+exposed a corpus artifact: in five of seven domains 54--95\% of \textbf{DIPPER (high)} outputs are
+unrelated to their source (e.g.\ narrative fiction in place of a BBC article), so we exclude that
+setting from interpretation.
+\textbf{(5) Leakage-free splits}: train files split 85/15 by key, so a human text and the LLM texts
+from its prompt never straddle the split.
+
+The result is 16{,}386 aligned chains (2{,}269 Human) and 19{,}200 training texts. Because RQ1
+concerns the decay of a human author's identity, the analyses below use a fixed sample of
+\textbf{100 Human documents per domain} (700 in total, seed 42; Table~\ref{tab:corpus_stats}).
+
+\begin{table}[t]
+\small
+\centering
+\caption{Human T0 sample (100 documents per domain).}
+\label{tab:corpus_stats}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Domain} & \textbf{Avg.\ words} & \textbf{Avg.\ sents} & \textbf{Vocab} \\
+\midrule
+XSUM (news)       & 300.0 & 15.1 & 5{,}952 \\
+Yelp (review)     & 131.5 &  9.4 & 2{,}677 \\
+CMV (opinion)     & 401.8 & 23.9 & 4{,}899 \\
+ELI5 (QA)         & 242.2 & 12.5 & 4{,}126 \\
+SciGen (science)  & 163.0 &  7.0 & 3{,}181 \\
+TLDR (summary)    &  84.7 &  4.8 & 2{,}458 \\
+WP (story)        & 418.3 & 33.7 & 6{,}280 \\
+\midrule
+All (700 docs)    & 248.8 & 15.2 & 15{,}888 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Experimentation and Initial Results}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Setup}
+
+Each T$k$ is compared with its own T0 (not with T$k\!-\!1$), so scores express cumulative
+divergence from the human original, averaged over the 700 documents.
+\textbf{Wording kept:} BLEU-4~\cite{papineni2002bleu} (smoothed) and ROUGE-L F1~\cite{lin2004rouge}.
+\textbf{Meaning kept:} BERTScore F1~\cite{zhang2020bertscore} (distilbert-base-uncased) and SBERT
+cosine~\cite{reimers2019sentencebert} (all-MiniLM-L6-v2). Raw BERTScore gives even unrelated text
+$\approx$0.67, so we rescale it with the official baseline, $(F-0.666)/(1-0.666)$, mapping
+unrelated text to $\approx$0. A faithful paraphrase scores low on BLEU and ROUGE-L, so we read
+them only as measures of surface replacement.
+
+\subsection{Wording Is Replaced, Meaning Stays}
+
+\begin{table}[t]
+\small
+\centering
+\caption{Similarity to T0 for ChatGPT chains (700 Human docs). BERTSc.\ is rescaled so unrelated
+text $\approx$ 0.}
+\label{tab:semantic_metrics}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Gen.} & \textbf{BLEU-4} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{SBERT} \\
+\midrule
+T1 & 0.192 & 0.506 & 0.653 & 0.900 \\
+T2 & 0.164 & 0.461 & 0.615 & 0.884 \\
+T3 & 0.137 & 0.425 & 0.592 & 0.875 \\
+\midrule
+\emph{Drop T0$\to$T3} & \emph{86\%} & \emph{58\%} & \emph{41\%} & \emph{12\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{decay_curves/paraphraser_trajectories.png}
+\caption{Path T0$\to$T3 per paraphraser: wording kept (BLEU-4) vs.\ meaning kept (SBERT). All
+paths stay far above $y=x$. DIPPER (high) omitted (unrelated outputs).}
+\label{fig:trajectories}
+\end{figure}
+
+For ChatGPT (Table~\ref{tab:semantic_metrics}), BLEU-4 loses 86\% of its value while SBERT loses
+only 12\%, and 94\% of the BLEU drop already happens at T1; later rounds change little.
+Figure~\ref{fig:trajectories} shows that \textbf{every paraphraser discards wording faster than
+meaning}, but at different rates. ChatGPT keeps the same meaning as PaLM2 at T3 (SBERT 0.875 vs.\
+0.876) with half its word overlap (BLEU 0.14 vs.\ 0.28): it rewrites most aggressively at no
+semantic cost. Default DIPPER loses the most of both (BLEU 0.06, SBERT 0.72). The rule-based
+WordNet baseline moves the opposite way to the LLMs, keeping the most wording (BLEU 0.40) but
+losing more meaning (SBERT 0.79): synonym swaps keep the skeleton and break the sense, so
+simulated paraphrasing is no substitute for real LLM chains. DIPPER (high) scores SBERT 0.06, the
+level of unrelated text, confirming the preprocessing check.
+
+\begin{table}[t]
+\small
+\centering
+\caption{SBERT similarity to T0 at T3 by domain (100 docs each), one setting per model.}
+\label{tab:domain_metrics}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Domain} & \textbf{ChatGPT} & \textbf{PaLM2} & \textbf{DIPPER-low} & \textbf{Peg.-full} \\
+\midrule
+Science  & 0.947 & 0.969 & 0.925 & 0.857 \\
+Summary  & 0.924 & 0.944 & 0.906 & 0.813 \\
+News     & 0.888 & 0.912 & 0.870 & 0.787 \\
+Review   & 0.854 & 0.859 & 0.887 & 0.831 \\
+QA       & 0.850 & 0.828 & 0.867 & 0.827 \\
+Opinion  & 0.848 & 0.808 & 0.906 & 0.822 \\
+Story    & 0.817 & 0.810 & 0.863 & 0.801 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Domain matters} (Table~\ref{tab:domain_metrics}). Science, summaries and news keep the most
+meaning: terms, entities and numbers must be copied, which anchors the content. Stories and
+opinions keep the least, since they leave room to restructure narrative and rhetoric. The effect
+depends on the paraphraser: PaLM2 copies heavily in science (BLEU 0.50) but rewrites opinion
+almost fully (0.11), while DIPPER-low is nearly flat across domains.
+
+\subsection{RQ1: Which Planks Are Replaced First?}
+\label{sec:rq1}
+
+Corpus averages hide change (a feature can keep its mean while every document moves), so we
+compare each document with its own T0 on ten feature families, computed from one spaCy parse.
+\emph{Lexical (skin):} word choice (Jaccard), 198-word function-word profile, 12-mark punctuation
+profile, lexical richness (MATTR, word length).
+\emph{Syntactic (skeleton):} sentence shape (mean, s.d.\ of length), POS distribution,
+dependency-label distribution, tree depth (mean/max depth, dependency distance), Flesch--Kincaid
+grade.
+\emph{Meaning (hull):} SBERT. Distributions are compared with Jensen--Shannon distance, scalars
+with the RMS difference of $z$-scores.
+
+\textbf{One scale.} Each distance is divided by the distance between the T0 and five unrelated T0s
+of the same domain, giving retention
+\[
+R = 1 - d(\mathrm{T}k,\mathrm{T0})\,/\,d(\mathrm{unrelated},\mathrm{T0}).
+\]
+$R=1$ means unchanged, $R=0$ as different as another author's document, and $R<0$ pushed beyond
+it. We report 95\% bootstrap CIs and paired one-sided Wilcoxon tests (style distance $>$ meaning
+distance) with Holm correction.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{decay_curves/retention_heatmap.png}
+\caption{Retention at T3 for every feature family and paraphraser (700 docs; DIPPER-high
+excluded). Blue = share of the original signal kept, red = pushed beyond an unrelated document.
+Meaning (bottom row) is the most retained family for every LLM paraphraser.}
+\label{fig:retention}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{decay_curves/chatgpt/linguistic_delta.png}
+\caption{ChatGPT: retention of each family at T1--T3 (700 docs), first-replaced on top. Style is
+mostly gone after one pass; readability and lexical richness go below 0.}
+\label{fig:delta}
+\end{figure}
+
+\textbf{Style goes, meaning stays} (Figures~\ref{fig:delta} and~\ref{fig:retention}). For ChatGPT every style family
+keeps $\le$0.34 at T3 (most $\approx$0.2) while meaning keeps 0.85 (95\% CI 0.85--0.86). Meaning is
+the most retained family for every LLM paraphraser, and in 61 of 63 paraphraser $\times$ family
+tests at T1 the style distance is significantly larger than the meaning distance (Holm
+$p<0.05$); both exceptions are WordNet (function words, sentence shape), whose word swaps leave
+those features in place.
+\textbf{Gone in the first pass.} For ChatGPT and PaLM2, 82--92\% of each style family's
+three-round loss happens at T1.
+\textbf{The skeleton goes with the skin.} Syntax is not more durable than vocabulary: mean
+lexical vs.\ syntactic retention is 0.15 vs.\ 0.14 for ChatGPT and 0.33 vs.\ 0.30 for PaLM2.
+Pegasus-full restructures most (syntactic $-0.53$; tree depth $-2.27$).
+
+\begin{table}[t]
+\small
+\centering
+\caption{Mean T0$\to$T3 change. $\uparrow/\downarrow$: Holm-significant with $|d_z|\ge0.5$.}
+\label{tab:shifts}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Feature} & \textbf{T0} & \textbf{ChatGPT} & \textbf{DIPPER} & \textbf{Peg.-full} \\
+\midrule
+Reading grade   & 9.8   & 12.4$\uparrow$  & 9.2            & 6.6$\downarrow$ \\
+Word length     & 4.68  & 5.21$\uparrow$  & 4.42$\downarrow$ & 4.47$\downarrow$ \\
+MATTR           & 0.81  & 0.83$\uparrow$  & 0.77$\downarrow$ & 0.78$\downarrow$ \\
+Sentence length & 18.3  & 18.9            & 19.0           & 12.7$\downarrow$ \\
+Tree depth      & 5.2   & 5.7             & 5.1            & 4.0$\downarrow$ \\
+Pronouns        & .079  & .064$\downarrow$ & .087          & .081 \\
+Determiners     & .083  & .087            & .105$\uparrow$ & .094 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Overwritten, not just erased.} Negative retention marks a consistent shift in one
+direction (Table~\ref{tab:shifts}). ChatGPT formalises (reading grade 9.8$\to$12.4, $d_z=1.05$;
+word length $d_z=1.50$), DIPPER does the reverse (shorter words, more determiners), and Pegasus
+splits sentences and flattens parse trees ($d_z=-1.36$). Because the direction identifies the
+paraphraser, this is early evidence for RQ3: authorial identity is not merely erased but replaced.
+
+\textbf{Preliminary answer to RQ1.} Under LLM paraphrasing, style is replaced long before meaning:
+after one pass of ChatGPT, PaLM2 or DIPPER the style families have moved 55--90\% of the way to
+an unrelated author's style while 79--88\% of the meaning is retained, and the syntactic skeleton
+is replaced as fast as the lexical skin.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Plan for Next Steps}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\noindent\textbf{Limitations to address.} (i) Only Human-written T0 has been analysed; the six
+LLM sources are preprocessed and will be compared next, including whether a model changes its
+own text less (OpenAI T0 under ChatGPT, PaLM T0 under PaLM2). (ii) Paraphrases are shorter than
+their sources and short texts give noisier profiles, so we will add a length-matched baseline.
+(iii) SBERT reads only 256 tokens, which truncates 43\% of documents; a chunked encoding is
+implemented, and a first check raises SBERT at T3 by 0.01--0.05 in long-text domains (ChatGPT on
+stories: 0.817$\to$0.861), so final results will use it.
+
+\noindent\textbf{Weeks 9--11: Authorship attribution (RQ2).} Train a stylometric SVM and a
+fine-tuned RoBERTa to identify the seven sources on the train files, evaluate them on T0--T3, and
+locate the ``point of no return'' per paraphraser.
+
+\noindent\textbf{Weeks 10--12: Paraphraser fingerprinting (RQ3).} Train a paraphraser classifier
+on T1--T3 (excluding DIPPER-high) with a key-level split, and visualise identity trajectories with
+t-SNE and quantitative cluster-separation measures.
+
+\noindent\textbf{Weeks 13--14: Synthesis.} A Streamlit decay dashboard and the final paper.
+
+
+%% ─────────────────────────────────────────────────────────────────────────────
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{14}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Gehrmann et~al\mbox{.}(2019)]%
+        {gehrmann2019gltr}
+\bibfield{author}{\bibinfo{person}{Sebastian Gehrmann},
+  \bibinfo{person}{Hendrik Strobelt}, {and} \bibinfo{person}{Alexander Rush}.}
+  \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{GLTR}: Statistical Detection and Visualization of
+  Generated Text}. In \bibinfo{booktitle}{\emph{Proceedings of the 57th Annual
+  Meeting of the Association for Computational Linguistics: System
+  Demonstrations (ACL 2019)}}. \bibinfo{publisher}{Association for
+  Computational Linguistics}, \bibinfo{pages}{111--116}.
+\newblock
+
+
+\bibitem[Ippolito et~al\mbox{.}(2020)]%
+        {ippolito2020automatic}
+\bibfield{author}{\bibinfo{person}{Daphne Ippolito}, \bibinfo{person}{Daniel
+  Duckworth}, \bibinfo{person}{Chris Callison-Burch}, {and}
+  \bibinfo{person}{Douglas Eck}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Automatic Detection of Generated Text is Easiest
+  when Humans are Fooled}. In \bibinfo{booktitle}{\emph{Proceedings of the 58th
+  Annual Meeting of the Association for Computational Linguistics (ACL 2020)}}.
+  \bibinfo{publisher}{Association for Computational Linguistics},
+  \bibinfo{pages}{1808--1822}.
+\newblock
+
+
+\bibitem[Kirchenbauer et~al\mbox{.}(2023)]%
+        {kirchenbauer2023watermark}
+\bibfield{author}{\bibinfo{person}{John Kirchenbauer}, \bibinfo{person}{Jonas
+  Geiping}, \bibinfo{person}{Yuxin Wen}, \bibinfo{person}{Jonathan Katz},
+  \bibinfo{person}{Ian Miers}, {and} \bibinfo{person}{Tom Goldstein}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{A Watermark for Large Language Models}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 40th International Conference on
+  Machine Learning (ICML 2023)}}. \bibinfo{publisher}{PMLR},
+  \bibinfo{pages}{17061--17084}.
+\newblock
+
+
+\bibitem[Krishna et~al\mbox{.}(2023)]%
+        {krishna2023paraphrasing}
+\bibfield{author}{\bibinfo{person}{Kalpesh Krishna}, \bibinfo{person}{Yixiao
+  Song}, \bibinfo{person}{Marzena Karpinska}, \bibinfo{person}{John Wieting},
+  {and} \bibinfo{person}{Mohit Iyyer}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Paraphrasing Evades Detectors of {AI}-Generated
+  Text, but Retrieval is an Effective Defense}. In
+  \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems
+  (NeurIPS 2023)}}.
+\newblock
+
+
+\bibitem[Lin(2004)]%
+        {lin2004rouge}
+\bibfield{author}{\bibinfo{person}{Chin-Yew Lin}.}
+  \bibinfo{year}{2004}\natexlab{}.
+\newblock \showarticletitle{{ROUGE}: A Package for Automatic Evaluation of
+  Summaries}. In \bibinfo{booktitle}{\emph{Text Summarization Branches Out (ACL
+  2004 Workshop)}}. \bibinfo{publisher}{Association for Computational
+  Linguistics}, \bibinfo{pages}{74--81}.
+\newblock
+
+
+\bibitem[Mitchell et~al\mbox{.}(2023)]%
+        {mitchell2023detectgpt}
+\bibfield{author}{\bibinfo{person}{Eric Mitchell}, \bibinfo{person}{Yoonho
+  Lee}, \bibinfo{person}{Alexander Khazatsky}, \bibinfo{person}{Christopher~D.
+  Manning}, {and} \bibinfo{person}{Chelsea Finn}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{DetectGPT}: Zero-Shot Machine-Generated Text
+  Detection using Probability Curvature}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 40th International Conference on
+  Machine Learning (ICML 2023)}}. \bibinfo{publisher}{PMLR},
+  \bibinfo{pages}{24950--24962}.
+\newblock
+
+
+\bibitem[Papineni et~al\mbox{.}(2002)]%
+        {papineni2002bleu}
+\bibfield{author}{\bibinfo{person}{Kishore Papineni}, \bibinfo{person}{Salim
+  Roukos}, \bibinfo{person}{Todd Ward}, {and} \bibinfo{person}{Wei-Jing Zhu}.}
+  \bibinfo{year}{2002}\natexlab{}.
+\newblock \showarticletitle{{BLEU}: a Method for Automatic Evaluation of
+  Machine Translation}. In \bibinfo{booktitle}{\emph{Proceedings of the 40th
+  Annual Meeting of the Association for Computational Linguistics (ACL 2002)}}.
+  \bibinfo{publisher}{Association for Computational Linguistics},
+  \bibinfo{pages}{311--318}.
+\newblock
+
+
+\bibitem[Pillutla et~al\mbox{.}(2021)]%
+        {pillutla2021mauve}
+\bibfield{author}{\bibinfo{person}{Krishna Pillutla}, \bibinfo{person}{Swabha
+  Swayamdipta}, \bibinfo{person}{Rowan Zellers}, \bibinfo{person}{John
+  Thickstun}, \bibinfo{person}{Sean Welleck}, \bibinfo{person}{Yejin Choi},
+  {and} \bibinfo{person}{Zaid Harchaoui}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{{MAUVE}: Measuring the Gap Between Neural Text and
+  Human Text using Divergence Frontiers}. In \bibinfo{booktitle}{\emph{Advances
+  in Neural Information Processing Systems (NeurIPS 2021)}}.
+\newblock
+
+
+\bibitem[Reimers and Gurevych(2019)]%
+        {reimers2019sentencebert}
+\bibfield{author}{\bibinfo{person}{Nils Reimers} {and} \bibinfo{person}{Iryna
+  Gurevych}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Sentence-{BERT}: Sentence Embeddings using
+  {S}iamese {BERT}-Networks}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  2019 Conference on Empirical Methods in Natural Language Processing and the
+  9th International Joint Conference on Natural Language Processing
+  (EMNLP-IJCNLP 2019)}}. \bibinfo{publisher}{Association for Computational
+  Linguistics}, \bibinfo{pages}{3982--3992}.
+\newblock
+
+
+\bibitem[Rivera-Soto et~al\mbox{.}(2021)]%
+        {riverasoto2021learning}
+\bibfield{author}{\bibinfo{person}{Rafael~A. Rivera-Soto},
+  \bibinfo{person}{Olivia~Elizabeth Miano}, \bibinfo{person}{Juanita Ordonez},
+  \bibinfo{person}{Barry~Y. Chen}, \bibinfo{person}{Aleem Khan},
+  \bibinfo{person}{Marcus Bishop}, {and} \bibinfo{person}{Nicholas Andrews}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Learning Universal Authorship Representations}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 2021 Conference on Empirical
+  Methods in Natural Language Processing (EMNLP 2021)}}.
+  \bibinfo{publisher}{Association for Computational Linguistics},
+  \bibinfo{pages}{913--919}.
+\newblock
+
+
+\bibitem[Tripto et~al\mbox{.}(2024)]%
+        {tripto2024ship}
+\bibfield{author}{\bibinfo{person}{Nafis~Irtiza Tripto},
+  \bibinfo{person}{Saranya Venkatraman}, \bibinfo{person}{Dominik Macko},
+  \bibinfo{person}{Robert Moro}, \bibinfo{person}{Ivan Srba},
+  \bibinfo{person}{Adaku Uchendu}, \bibinfo{person}{Thai Le}, {and}
+  \bibinfo{person}{Dongwon Lee}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{A Ship of Theseus: Curious Cases of Paraphrasing in
+  {LLM}-Generated Texts}. In \bibinfo{booktitle}{\emph{Proceedings of the 62nd
+  Annual Meeting of the Association for Computational Linguistics (ACL 2024)}}.
+  \bibinfo{publisher}{Association for Computational Linguistics},
+  \bibinfo{pages}{6608--6625}.
+\newblock
+
+
+\bibitem[Uchendu et~al\mbox{.}(2020)]%
+        {uchendu2020authorship}
+\bibfield{author}{\bibinfo{person}{Adaku Uchendu}, \bibinfo{person}{Thai Le},
+  \bibinfo{person}{Kai Shu}, {and} \bibinfo{person}{Dongwon Lee}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Authorship Attribution for Neural Text Generation}.
+  In \bibinfo{booktitle}{\emph{Proceedings of the 2020 Conference on Empirical
+  Methods in Natural Language Processing (EMNLP 2020)}}.
+  \bibinfo{publisher}{Association for Computational Linguistics},
+  \bibinfo{pages}{8384--8395}.
+\newblock
+
+
+\bibitem[Zhang et~al\mbox{.}(2020b)]%
+        {zhang2020pegasus}
+\bibfield{author}{\bibinfo{person}{Jingqing Zhang}, \bibinfo{person}{Yao Zhao},
+  \bibinfo{person}{Mohammad Saleh}, {and} \bibinfo{person}{Peter Liu}.}
+  \bibinfo{year}{2020}\natexlab{b}.
+\newblock \showarticletitle{{PEGASUS}: Pre-training with Extracted
+  Gap-sentences for Abstractive Summarization}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 37th International Conference on
+  Machine Learning (ICML 2020)}}. \bibinfo{publisher}{PMLR},
+  \bibinfo{pages}{11328--11339}.
+\newblock
+
+
+\bibitem[Zhang et~al\mbox{.}(2020a)]%
+        {zhang2020bertscore}
+\bibfield{author}{\bibinfo{person}{Tianyi Zhang}, \bibinfo{person}{Varsha
+  Kishore}, \bibinfo{person}{Felix Wu}, \bibinfo{person}{Kilian~Q. Weinberger},
+  {and} \bibinfo{person}{Yoav Artzi}.} \bibinfo{year}{2020}\natexlab{a}.
+\newblock \showarticletitle{{BERTScore}: Evaluating Text Generation with
+  {BERT}}. In \bibinfo{booktitle}{\emph{Proceedings of the 8th International
+  Conference on Learning Representations (ICLR 2020)}}.
+\newblock
+
+
+\end{thebibliography}
+
+\end{document}

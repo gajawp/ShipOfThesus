@@ -49,8 +49,10 @@ meaning is largely kept. Comparing ten lexical, syntactic and semantic feature f
 common scale, style is replaced long before meaning, and the syntactic skeleton goes as fast as
 the lexical skin. Attribution models trained on un-paraphrased text lose about three quarters of
 their above-chance accuracy after one ChatGPT pass, so the point of no return is the first
-paraphrase. Misattributed texts are not scattered: 61\% of human-written texts are attributed to
-OpenAI after three ChatGPT rounds, so the author's identity is not just erased but replaced.
+paraphrase for ChatGPT and DIPPER (the second for PaLM2; conservative settings stay recognisable
+to T3). Misattributed texts are not scattered: 61\% of human-written texts are attributed to
+OpenAI after three ChatGPT rounds. A classifier on style features alone names the paraphraser in
+57\% of texts (chance 17\%), consistent with the author's identity being replaced, not just erased.
 \end{abstract}
 
 \maketitle
