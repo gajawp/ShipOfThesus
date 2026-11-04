@@ -229,20 +229,24 @@ const banner = (s, text, y = 6.2, h = 0.62) => {
 // ── 14. Plan ────────────────────────────────────────────────────
 {
   const s = content("Limitations and final stage plan", "Weeks 11–14");
-  card(s, { x: 0.6, y: 1.5, w: 5.9, h: 5.05, color: COL.red, label: "LIMITATIONS" });
-  s.addText(bullets(["Paraphrases are shorter; short texts give noisier style profiles", "Classic attribution models only so far (no fine-tuned transformer)",
-    "LLM-written originals analysed for RQ2 only", "Small spaCy parser; heuristic syllable count", "DIPPER (high) chains unusable as released"], 14),
-    { x: 0.85, y: 2.05, w: 5.4, h: 4.3, fontFace: FONT, color: COL.ink, valign: "top", margin: 0, isTextBox: true });
+  card(s, { x: 0.6, y: 1.5, w: 5.9, h: 5.05, color: COL.red, label: "LIMITATIONS OF THE NEW RESULTS" });
+  s.addText(bullets(["Closed-set attribution: a model must pick one of 7 sources, so part of the pull to OpenAI may be a forced choice",
+    "Same family: the OpenAI source and the ChatGPT paraphraser are both OpenAI models",
+    "The cut-off matters: ChatGPT fails at T1 for any cut-off from 0.4 to 0.6, but PaLM2 moves from T1 to beyond T3",
+    "Classic models only; no fine-tuned transformer yet",
+    "Exact-match entities: '24 july 1991' vs. 'july 24, 1991' counts as dropped, so entity loss is an upper bound"], 13.5),
+    { x: 0.85, y: 2.0, w: 5.4, h: 3.9, fontFace: FONT, color: COL.ink, valign: "top", margin: 0, isTextBox: true });
+  s.addText("Resolved since Update 1: SBERT truncation (slide 5)", { x: 0.85, y: 6.0, w: 5.4, h: 0.35, fontFace: FONT, fontSize: 11, italic: true, color: COL.muted, margin: 0, isTextBox: true });
   card(s, { x: 6.85, y: 1.5, w: 5.9, h: 5.05, color: COL.green, label: "NEXT" });
-  const next = [["Weeks 11–12 · RQ3", "Classifier that names the paraphraser from T1–T3 text; does its signature grow with each round?"],
-    ["Weeks 11–12 · RQ2", "Fine-tuned RoBERTa on Colab; does a model's own paraphrase keep its text attributable?"],
-    ["Weeks 13–14 · Synthesis", "One decay figure for style, meaning, entities, attribution and fingerprint; final paper"]];
+  const next = [["Weeks 11–12 · RQ3", "Classifier that names the paraphraser from T1–T3 text: separates ChatGPT's fingerprint from OpenAI-family similarity"],
+    ["Weeks 11–12 · RQ2", "Open-set attribution (reject low-confidence texts), fine-tuned RoBERTa on Colab, point of no return across cut-offs"],
+    ["Weeks 13–14 · Synthesis", "Fuzzy entity matching; one decay figure for style, meaning, entities, attribution and fingerprint; final paper"]];
   next.forEach(([t, b], i) => {
     s.addText(t, { x: 7.1, y: 2.05 + i * 1.45, w: 5.4, h: 0.35, fontFace: FONT, fontSize: 15, bold: true, color: COL.navy, margin: 0, isTextBox: true });
     s.addText(b, { x: 7.1, y: 2.42 + i * 1.45, w: 5.4, h: 0.85, fontFace: FONT, fontSize: 13, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
   });
   footer(s, "Code, data pipeline and results: github.com/gajawp/ShipOfThesus");
-  s.addNotes("Limitations: paraphrases are shorter, which makes style profiles noisier; our attribution models are classic ones; and a few tools are approximate. Next, RQ3: a classifier that names the paraphraser and tests whether its signature grows with each round, plus a fine-tuned RoBERTa. Thank you.");
+  s.addNotes("These are the limits of today's new results. Our attribution is closed-set: the model must pick one of seven sources, so some of the pull towards OpenAI may be a forced choice, and the OpenAI source and the ChatGPT paraphraser come from the same company. The point of no return depends on our 0.5 cut-off: ChatGPT fails at T1 whatever cut-off we choose, but PaLM2's point moves. And exact string matching overstates entity loss. Next we test these directly: an RQ3 classifier that names the paraphraser, open-set attribution, a fine-tuned RoBERTa, and fuzzy entity matching. Thank you.");
 }
 
 pres.writeFile({ fileName: OUT }).then((f) => console.log("wrote", f));
