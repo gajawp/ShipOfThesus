@@ -26,16 +26,16 @@ beats prior zero-shot baselines but needs white-box likelihoods and collapses un
 \paragraph{Attribution across neural generators.}
 In the work done by Uchendu et al.~\cite{uchendu2020authorship} at EMNLP 2020, authorship
 attribution is extended from human writers to neural text generators. They benchmark stylometric,
-deep-learning and transformer classifiers on three attribution tasks over nineteen generators.
-Generators are separable, but only single-pass text is tested, leaving open whether signatures
-survive rewriting.
+deep-learning and transformer classifiers on three tasks over eight neural generators. Although
+generators are largely separable, only single-pass text is tested, leaving open whether their
+signatures survive rewriting.
 
 \paragraph{Content-independent author representations.}
 In the work done by Rivera-Soto et al.~\cite{riverasoto2021learning} at EMNLP 2021, the question is
 whether one authorship representation transfers across domains. They train a Transformer encoder
-contrastively on Reddit, Amazon and fan-fiction so that same-author documents embed together. The
-embeddings transfer well but remain sensitive to topic overlap, a style--content confound that our
-fixed-source design removes.
+contrastively on Reddit, Amazon and fan-fiction so that same-author documents embed together.
+Although the representations transfer across domains, they are evaluated on unaltered writing,
+so whether they survive machine paraphrasing is untested.
 
 \paragraph{Measuring semantic retention.}
 In the work done by Zhang et al.~\cite{zhang2020bertscore} at ICLR 2020, the problem is evaluating

@@ -1,75 +1,55 @@
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Dataset}
+\section{Methodology}
 %% ─────────────────────────────────────────────────────────────────────────────
 
-\subsection{The Ship of Theseus Corpus}
+Every paraphrase T$k$ is compared with its \emph{own} original T0 (not with T$k\!-\!1$), so all
+scores measure cumulative divergence from the original author.
 
-We use the paraphrased corpus released by Tripto et al.~\cite{tripto2024ship}, organised along
-three axes:
-\begin{itemize}[noitemsep,topsep=2pt,leftmargin=*]
-  \item \textbf{Seven datasets (domains):} XSUM (BBC news), Yelp (reviews), CMV (Reddit
-        ChangeMyView opinions), ELI5 (Reddit explanatory answers), SciGen (scientific text),
-        TLDR (Reddit summaries) and WP (Reddit WritingPrompts stories).
-  \item \textbf{Seven sources} that wrote the original T0: Human and six LLMs (OpenAI, LLaMA,
-        PaLM, Tsinghua, BigScience, Eleuther-AI) prompted with the first 30 tokens of the human
-        text, so human and LLM texts from one prompt share a document \texttt{key}.
-  \item \textbf{Seven paraphraser settings} of four models, each applied three times
-        (T0$\to$T1$\to$T2$\to$T3): ChatGPT (GPT-3.5-turbo), PaLM2, Pegasus~\cite{zhang2020pegasus}
-        (\emph{full}: every sentence; \emph{slight}: 25\% of sentences) and
-        DIPPER~\cite{krishna2023paraphrasing} (default, \emph{low} and \emph{high} diversity).
-\end{itemize}
-Each dataset has two files (14 in total). The \textbf{paraphrased} file
-($\approx$420k rows) holds every original with its 21 paraphrases, with columns
-\texttt{source}, \texttt{key}, \texttt{text} and \texttt{version\_name}
-(\texttt{original}, \texttt{chatgpt}, \texttt{chatgpt\_chatgpt}, \ldots). The \textbf{train} file
-($\approx$19.5k rows) holds un-paraphrased texts from the same sources; we verified that it shares
-no key with the paraphrased file. The paraphrased files serve RQ1, RQ3 and the RQ2 test set; the
-train files train the RQ2 attribution models. As a controlled reference we add a rule-based
-\textbf{WordNet} baseline that replaces 25/38/50\% of content words with same-POS synonyms at
-T1/T2/T3.
+\subsection{Wording and Meaning}
+\textbf{Wording kept:} BLEU-4~\cite{papineni2002bleu} (smoothed) and ROUGE-L F1~\cite{lin2004rouge}.
+A faithful paraphrase scores low on both, so we read them only as surface replacement.
+\textbf{Meaning kept:} BERTScore F1~\cite{zhang2020bertscore} (distilbert-base-uncased), rescaled
+with the official baseline so that unrelated text scores $\approx$0, and SBERT
+cosine~\cite{reimers2019sentencebert} (all-MiniLM-L6-v2). SBERT reads at most 256 word pieces,
+which truncated 43\% of our originals in Update~1. Long texts are now split into whole-sentence
+chunks that fit the window and embedded as the token-weighted mean of the chunk embeddings, so the
+whole document is compared.
 
-\subsection{Preprocessing}
+\subsection{RQ1: Feature Families on One Scale}
+Corpus averages hide change (a feature can keep its mean while every document moves), so each
+document is compared with its own T0 on ten feature families from one spaCy parse.
+\emph{Lexical (skin):} word choice (Jaccard), a 198-word function-word profile, a 12-mark
+punctuation profile, lexical richness (MATTR, word length).
+\emph{Syntactic (skeleton):} sentence shape (mean, s.d.\ of length), POS distribution,
+dependency-label distribution, tree depth, Flesch--Kincaid grade.
+\emph{Meaning (hull):} SBERT. Distributions are compared with Jensen--Shannon distance and scalars
+with the RMS difference of $z$-scores. Each distance is divided by the distance between the T0 and
+five unrelated T0s of the same domain, giving retention
+\[
+R = 1 - d(\mathrm{T}k,\mathrm{T0})\,/\,d(\mathrm{unrelated},\mathrm{T0}),
+\]
+where $R=1$ is unchanged, $R=0$ as different as another author's document and $R<0$ pushed beyond
+it. We report 95\% bootstrap CIs and Holm-corrected paired Wilcoxon tests.
+A complementary \textbf{entity audit} extracts lower-cased spaCy named-entity sets for every T0 and
+T1 of all 19{,}174 article--source pairs and measures entity \emph{recall} (share of T0 entities
+kept; low = dropped) and \emph{precision} (share of T1 entities found in T0; low = introduced).
 
-All 14 files pass through one logged pipeline (\url{src/data/preprocess.py}):
-\textbf{(1) Cleaning}: HTML entities decoded, Unicode NFKC-normalised, curly quotes and dashes
-mapped to ASCII, whitespace collapsed. Sources format text differently (DIPPER outputs begin with
-a space; some models emit curly quotes), so without this step punctuation features would measure
-formatting rather than style; $\approx$44\% of rows changed. We deliberately do \emph{not}
-lower-case, remove stop-words, stem or truncate, since that would destroy the stylistic signal
-under study.
-\textbf{(2) Chain alignment}: one row per (source, key) with T0 and all 21 paraphrases, keeping
-only documents complete for all seven settings so every paraphraser is compared on the same texts
-(retention 90--97\%; SciGen 58\% and WP 69\% because many PaLM chains are missing).
-\textbf{(3) Length filter}: T0 under 30 words removed ($\approx$2\%).
-\textbf{(4) Sanity checks}: T1 outputs sharing $<$10\% of their words with T0 are flagged. This
-exposed a corpus artifact: in five of seven domains 54--95\% of \textbf{DIPPER (high)} outputs are
-unrelated to their source (e.g.\ narrative fiction in place of a BBC article), so we exclude that
-setting from interpretation.
-\textbf{(5) Leakage-free splits}: train files split 85/15 by key, so a human text and the LLM texts
-from its prompt never straddle the split.
-
-The result is 16{,}386 aligned chains (2{,}269 Human) and 19{,}200 training texts. Because RQ1
-concerns the decay of a human author's identity, the analyses below use a fixed sample of
-\textbf{100 Human documents per domain} (700 in total, seed 42; Table~\ref{tab:corpus_stats}).
-
-\begin{table}[t]
-\small
-\centering
-\caption{Human T0 sample (100 documents per domain).}
-\label{tab:corpus_stats}
-\begin{tabular}{lrrr}
-\toprule
-\textbf{Domain} & \textbf{Avg.\ words} & \textbf{Avg.\ sents} & \textbf{Vocab} \\
-\midrule
-XSUM (news)       & 300.0 & 15.1 & 5{,}952 \\
-Yelp (review)     & 131.5 &  9.4 & 2{,}677 \\
-CMV (opinion)     & 401.8 & 23.9 & 4{,}899 \\
-ELI5 (QA)         & 242.2 & 12.5 & 4{,}126 \\
-SciGen (science)  & 163.0 &  7.0 & 3{,}181 \\
-TLDR (summary)    &  84.7 &  4.8 & 2{,}458 \\
-WP (story)        & 418.3 & 33.7 & 6{,}280 \\
-\midrule
-All (700 docs)    & 248.8 & 15.2 & 15{,}888 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{RQ2: Attribution Across Generations}
+\textbf{Data.} Models are trained on the un-paraphrased train files (19{,}200 texts, seven
+sources; 16{,}287 train / 2{,}913 validation texts, split by key) and tested on every version of
+the 16{,}386 aligned chains: T0 plus 21 paraphrases, $\approx$360k texts that share no key with
+the training data.
+\textbf{Models.} (i) \emph{Stylometric SVM}: 233 length-independent style rates (198 function
+words, 12 punctuation marks, word-length histogram, mean and s.d.\ of word and sentence length,
+MATTR, character-class rates), standardised, RBF SVM. Document length itself is excluded so a model
+cannot win by length alone. (ii) \emph{Character n-grams}: TF-IDF of character 2--4-grams (200k
+features, case kept), multinomial logistic regression. Both are class-balanced; $C$ is chosen on
+the validation keys by macro-F1, then the model is refit on all training texts.
+\textbf{Tasks.} 7-way \emph{source} attribution (Human + six LLMs) and binary \emph{Human vs.\ AI}.
+\textbf{Decay measure.} Macro-F1 at each generation, rescaled as \emph{attribution retention}
+\[
+A = (F1_{\mathrm{T}k} - F1_{\mathrm{chance}}) / (F1_{\mathrm{T0}} - F1_{\mathrm{chance}}),
+\]
+the same reading as $R$ (1 = as attributable as the original, 0 = chance; chance is a uniform
+random guesser). The \textbf{point of no return} is the first generation with $A<0.5$, i.e.\ more
+than half of the above-chance signal lost. Confusion matrices show where misattributed texts go.

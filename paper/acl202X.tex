@@ -1,6 +1,6 @@
 %%
 %% ACM SIG Proceedings Template
-%% Project Report (Weeks 1-8)
+%% Project Report, Update 2 (Weeks 1-10)
 %% Sections live in sections/*.tex; figures are read from ../figures/
 %% Team 5: The Paradox of Authorial Identity
 %%
@@ -38,26 +38,29 @@ and Semantic Retention Under Iterative LLM Paraphrasing}
 
 \author{Teja Papadasu}
 \affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
-\email{papadasu.t@northeastern.edu}
+\email{papadasu.v@northeastern.edu}
 
 \begin{abstract}
 A machine paraphrase keeps \emph{what} a text says while rewriting \emph{how} it says it. We ask
 a Ship-of-Theseus question for authorship: after three rounds of LLM paraphrasing, does a document
-still carry its author's identity? On 700 human-written documents from seven domains of the Ship of
-Theseus corpus, paraphrased by seven LLM settings and a rule-based baseline, we find that wording
-is replaced in a single pass while meaning is largely kept. Comparing ten lexical, syntactic and
-semantic feature families on a common scale (retention relative to an unrelated document), style is
-replaced long before meaning: the syntactic skeleton goes as fast as the lexical skin, and each
-paraphraser overwrites the author's style with its own.
+still carry its author's identity? On the Ship of Theseus corpus (seven domains, seven text
+sources, seven paraphraser settings) we find that wording is replaced in a single pass while
+meaning is largely kept. Comparing ten lexical, syntactic and semantic feature families on a
+common scale, style is replaced long before meaning, and the syntactic skeleton goes as fast as
+the lexical skin. Attribution models trained on un-paraphrased text lose about three quarters of
+their above-chance accuracy after one ChatGPT pass, so the point of no return is the first
+paraphrase. Misattributed texts are not scattered: 61\% of human-written texts are attributed to
+OpenAI after three ChatGPT rounds, so the author's identity is not just erased but replaced.
 \end{abstract}
 
 \maketitle
 
 \input{sections/introduction}
 \input{sections/related_work}
+\input{sections/dataset}
 \input{sections/methodology}
-\input{sections/experiments}
-\input{sections/conclusion}
+\input{sections/results}
+\input{sections/plan}
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \bibliographystyle{ACM-Reference-Format}

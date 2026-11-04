@@ -1,0 +1,137 @@
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Result Analysis}
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Wording Is Replaced, Meaning Stays}
+
+\begin{table}[t]
+\small
+\centering
+\caption{Similarity to T0 for ChatGPT chains (700 Human docs). BERTSc.\ is rescaled so unrelated
+text $\approx$ 0; SBERT uses chunked encoding.}
+\label{tab:semantic_metrics}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Gen.} & \textbf{BLEU-4} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{SBERT} \\
+\midrule
+T1 & 0.192 & 0.506 & 0.653 & 0.909 \\
+T2 & 0.164 & 0.461 & 0.615 & 0.896 \\
+T3 & 0.137 & 0.425 & 0.592 & 0.889 \\
+\midrule
+\emph{Drop T0$\to$T3} & \emph{86\%} & \emph{58\%} & \emph{41\%} & \emph{11\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{decay_curves/paraphraser_trajectories.png}
+\caption{Path T0$\to$T3 per paraphraser: wording kept (BLEU-4) vs.\ meaning kept (SBERT). All
+paths stay far above $y=x$. DIPPER (high) omitted (unrelated outputs).}
+\label{fig:trajectories}
+\end{figure}
+
+For ChatGPT (Table~\ref{tab:semantic_metrics}), BLEU-4 loses 86\% of its value but SBERT only
+11\%, and 94\% of the BLEU drop happens at T1. Every paraphraser discards wording faster than
+meaning (Figure~\ref{fig:trajectories}): ChatGPT keeps the same meaning as PaLM2 at T3 (SBERT 0.889 vs.\ 0.888) with half its word
+overlap (BLEU 0.14 vs.\ 0.28); default DIPPER loses the most of both (BLEU 0.06, SBERT 0.75); the
+rule-based WordNet baseline keeps the most wording (BLEU 0.40) but loses more meaning (SBERT
+0.80), so simulated paraphrasing is no substitute for real LLM chains. Chunked SBERT raises
+every T3 score by 0.01--0.02 and most in long-text domains (ChatGPT stories 0.817$\to$0.861), so
+the Update-1 numbers slightly \emph{understated} how much meaning survives. Technical text keeps
+the most meaning (science 0.95, summaries 0.92); stories, opinions and reviews the least (0.86).
+
+\subsection{RQ1: Style Goes First, Content Planks Follow}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{decay_curves/retention_heatmap.png}
+\caption{RQ1: retention at T3 per feature family and paraphraser (700 docs; DIPPER-high excluded).
+Blue = share of the original signal kept; red = pushed beyond an unrelated document. Meaning
+(bottom) is the most retained family for every LLM paraphraser.}
+\label{fig:retention}
+\end{figure*}
+
+\textbf{Style goes, meaning stays} (Figure~\ref{fig:retention}). For ChatGPT every style family
+keeps $\le$0.34 at T3 (most $\approx$0.2) while meaning keeps 0.86 (95\% CI 0.86--0.87). Meaning
+is the most retained family for every LLM paraphraser, and in 61 of 63 tests at T1 the style
+distance is significantly larger than the meaning distance (Holm $p<0.05$); both exceptions are
+WordNet, whose word swaps leave function words and sentence boundaries in place. For ChatGPT and
+PaLM2, 82--92\% of each style family's three-round loss happens at T1, and the syntactic skeleton
+goes as fast as the lexical skin (mean lexical vs.\ syntactic retention 0.15 vs.\ 0.14 for
+ChatGPT). \textbf{First to go} differs by paraphraser: readability and lexical richness for
+ChatGPT, which formalises text (reading grade 9.8$\to$12.4, word length 4.68$\to$5.21, both below
+zero retention), lexical richness for DIPPER, which simplifies, and tree depth for Pegasus, which
+splits sentences (18.3$\to$12.7 words).
+
+\textbf{Entities are content planks that do get replaced.} Exact-match named entities are a
+stricter content test than SBERT. Over all 19{,}174 article--source pairs, one ChatGPT pass keeps 63\% of the original entities (recall
+0.63) and 77\% of its entities come from T0 (precision 0.77). Paraphrasing 100\% instead of 25\% of
+sentences (Pegasus full vs.\ slight) costs far more recall (0.89$\to$0.56) than precision
+(0.97$\to$0.85) in all seven domains: wider rewriting mainly \emph{drops} specifics rather than
+inventing them. DIPPER (high) keeps 4\% of entities, confirming its outputs are unrelated text.
+
+\subsection{RQ2: The Point of No Return}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{attribution_charts/attribution_decay.png}
+\caption{RQ2: 7-way source attribution (macro-F1) of models trained on un-paraphrased text,
+tested on 16{,}386 chains at T0--T3. Chance $\approx$0.14. DIPPER (high) omitted.}
+\label{fig:attribution}
+\end{figure*}
+
+\begin{table}[t]
+\small
+\centering
+\caption{Attribution retention $A$ (1 = as attributable as T0, 0 = chance) for the character
+model (stylometric SVM in brackets) and the point of no return (first T$k$ with $A<0.5$).}
+\label{tab:ponr}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Paraphraser} & $A_{\mathrm{T1}}$ & $A_{\mathrm{T3}}$ & \textbf{No return} \\
+\midrule
+ChatGPT          & 0.22 (0.27) & 0.12 (0.19) & T1 (T1) \\
+DIPPER           & 0.42 (0.35) & 0.23 (0.21) & T1 (T1) \\
+PaLM2            & 0.54 (0.54) & 0.42 (0.44) & T2 (T2) \\
+Pegasus (full)   & 0.60 (0.64) & 0.44 (0.50) & T2 (T3) \\
+DIPPER (low)     & 0.72 (0.64) & 0.56 (0.46) & $>$T3 (T3) \\
+Pegasus (slight) & 0.95 (0.95) & 0.83 (0.84) & $>$T3 ($>$T3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Attribution works on originals and collapses after one LLM pass.} On T0 the character
+model reaches macro-F1 0.73 and the stylometric SVM 0.65 (chance 0.14), matching their validation
+scores (0.74, 0.67), so the train files transfer to unseen documents. One ChatGPT pass cuts this to
+0.27 and 0.28 (Figure~\ref{fig:attribution}): about three quarters of the above-chance signal is
+gone, and the point of no return is \textbf{T1} for ChatGPT and DIPPER and T2 for PaLM2
+(Table~\ref{tab:ponr}). As in RQ1, the loss is front-loaded: 75--90\% of the three-round loss of ChatGPT, PaLM2
+and DIPPER happens at T1. Conservative settings (DIPPER-low, Pegasus-slight) leave the author
+recognisable through T3. The paraphraser that best preserves meaning (ChatGPT) is the one that
+erases attribution most, so identity and meaning come apart.
+
+\textbf{Human authors are relabelled as AI.} In the Human-vs.-AI task the share of human-written
+texts still labelled Human falls from 0.63 at T0 to 0.41 after one ChatGPT pass and to 0.30 after
+one PaLM2 pass (character model), while AI-written texts stay labelled AI (recall 0.80--0.93).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.64\textwidth]{attribution_charts/confusion_chatgpt.png}
+\caption{RQ2 error analysis: row-normalised confusion matrices (character model) on the
+originals and after three ChatGPT rounds. Paraphrased texts of every source flow to OpenAI.}
+\label{fig:confusion}
+\end{figure*}
+
+\textbf{Error analysis: identity is replaced, not just erased.} The confusion matrices
+(Figure~\ref{fig:confusion}) show where the texts go. After three ChatGPT rounds, 61\% of
+human-written texts and 64\% of all non-OpenAI texts are attributed to OpenAI, against 3\% on the
+originals; no other paraphraser sends more than 16\% there. PaLM2 paraphrasing pulls texts towards
+PaLM (6\%$\to$26\%), but Pegasus-full (20\%) and DIPPER (17\%) do so too, so that label partly
+acts as a generic ``paraphrased'' class. ChatGPT stamps its own signature on the text, which is
+direct support for RQ3. The collapse holds in every domain: ChatGPT T3 macro-F1
+is 0.18--0.25 in all seven, from 0.66--0.83 on originals.
+
+\textbf{Preliminary answer to RQ2.} Attribution becomes unreliable at the \emph{first} LLM
+paraphrase for ChatGPT and DIPPER and at the second for PaLM2; later rounds add little. Only
+paraphrasers that leave most sentences untouched keep the author recognisable to T3.

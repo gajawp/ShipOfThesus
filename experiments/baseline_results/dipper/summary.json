@@ -25,7 +25,7 @@
       "rouge_l": 0.3615,
       "bertscore_f1": 0.8638,
       "bertscore_rescaled": 0.5919,
-      "sbert_cosine": 0.8246
+      "sbert_cosine": 0.8424
     },
     {
       "generation": "T2",
@@ -33,7 +33,7 @@
       "rouge_l": 0.297,
       "bertscore_f1": 0.8363,
       "bertscore_rescaled": 0.5095,
-      "sbert_cosine": 0.7646
+      "sbert_cosine": 0.7847
     },
     {
       "generation": "T3",
@@ -41,7 +41,7 @@
       "rouge_l": 0.2466,
       "bertscore_f1": 0.8201,
       "bertscore_rescaled": 0.4609,
-      "sbert_cosine": 0.724
+      "sbert_cosine": 0.747
     }
   ],
   "features": [

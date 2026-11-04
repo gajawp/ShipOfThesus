@@ -56,6 +56,26 @@
   `figures/decay_curves/retention_heatmap.png`. Paper section "RQ1: Which Planks Are Replaced
   First?" added.
 
-## Next (Weeks 9–10): RQ2
-- Train stylometric SVM and RoBERTa attribution models on `data/processed/train/`.
-- Evaluate on T0–T3 per paraphraser; locate the "point of no return".
+## Weeks 9–10: Update 2 (RQ2)
+- **SBERT fix:** long texts are embedded in sentence chunks (43% of originals were truncated at 256
+  word pieces). SBERT at T3 rises by 0.01–0.02 (ChatGPT stories 0.817 → 0.861); all other metrics and
+  the RQ1 conclusions are unchanged (`experiments/baseline_results/sbert_chunking_effect.csv`).
+- **Reproducibility fix:** the WordNet baseline chose synonyms from an unordered set, so its chains
+  changed between runs; candidates are now sorted.
+- **Entity audit** (`notebooks/06_pos_ner_audit.ipynb`): one ChatGPT pass keeps 63% of named entities
+  (precision 0.77); rewriting 100% vs. 25% of sentences costs recall 0.89 → 0.56 but precision only
+  0.97 → 0.85.
+- **RQ2 attribution decay** (`src/run_rq2.py`): stylometric SVM and character n-gram models trained on
+  the train files (val macro-F1 0.67 / 0.74), tested on all 16,386 chains (≈360k texts).
+  - Originals: macro-F1 0.65 / 0.73 (chance 0.14). One ChatGPT pass: 0.28 / 0.27, i.e. 22–27% of the
+    above-chance signal left. Point of no return: T1 for ChatGPT and DIPPER, T2 for PaLM2,
+    beyond T3 for Pegasus (slight). 75–90% of the loss happens at T1.
+  - Human vs. AI: human texts still labelled Human fall 0.63 → 0.41 (ChatGPT T1) / 0.30 (PaLM2 T1).
+  - Error analysis: after three ChatGPT rounds 61% of human texts and 64% of all non-OpenAI texts are
+    attributed to OpenAI (3% on originals): identity is replaced, not just erased (lead for RQ3).
+- Report restructured into Problem, Background, Dataset, Methodology, Result Analysis, Final stage
+  plan (6 pages); slides `docs/progress_update2.pptx`; notebook `07_update2_attribution.ipynb`.
+
+## Next (Weeks 11–12): RQ3
+- Paraphraser-identification classifier on T1–T3 (key-level split); does the signature grow per round?
+- Fine-tuned RoBERTa attribution (Colab); LLM-written originals analysed separately.

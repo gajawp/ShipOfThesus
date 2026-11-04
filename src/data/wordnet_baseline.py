@@ -40,7 +40,7 @@ def _synonym_replace(word, pos):
             if candidate.lower() != word.lower() and " " not in candidate:
                 candidates.add(candidate)
     if candidates:
-        return random.choice(list(candidates))
+        return random.choice(sorted(candidates))   # sorted: set order varies between runs
     return word
 
 

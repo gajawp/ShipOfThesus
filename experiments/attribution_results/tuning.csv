@@ -1,0 +1,13 @@
+model,task,C,val_macro_f1,chosen
+stylometric_svm,source7,1,0.6486646528210743,False
+stylometric_svm,source7,3,0.6670984559052571,True
+stylometric_svm,source7,10,0.6635014414008017,False
+stylometric_svm,human_vs_ai,1,0.7288071746090141,False
+stylometric_svm,human_vs_ai,3,0.7591862106147821,False
+stylometric_svm,human_vs_ai,10,0.7593864820986072,True
+char_tfidf_lr,source7,1,0.7145620811716366,False
+char_tfidf_lr,source7,10,0.7386958038315192,True
+char_tfidf_lr,source7,30,0.7337750332080766,False
+char_tfidf_lr,human_vs_ai,1,0.7551119778212805,False
+char_tfidf_lr,human_vs_ai,10,0.7809991975805008,False
+char_tfidf_lr,human_vs_ai,30,0.7897025505541176,True

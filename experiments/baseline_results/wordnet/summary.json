@@ -22,26 +22,26 @@
     {
       "generation": "T1",
       "bleu": 0.7064,
-      "rouge_l": 0.9098,
-      "bertscore_f1": 0.9588,
-      "bertscore_rescaled": 0.8767,
-      "sbert_cosine": 0.9213
+      "rouge_l": 0.9102,
+      "bertscore_f1": 0.9591,
+      "bertscore_rescaled": 0.8776,
+      "sbert_cosine": 0.9291
     },
     {
       "generation": "T2",
-      "bleu": 0.5297,
-      "rouge_l": 0.8256,
-      "bertscore_f1": 0.9262,
-      "bertscore_rescaled": 0.7789,
-      "sbert_cosine": 0.8534
+      "bleu": 0.5288,
+      "rouge_l": 0.8246,
+      "bertscore_f1": 0.9256,
+      "bertscore_rescaled": 0.7771,
+      "sbert_cosine": 0.868
     },
     {
       "generation": "T3",
-      "bleu": 0.4002,
-      "rouge_l": 0.7562,
-      "bertscore_f1": 0.8991,
-      "bertscore_rescaled": 0.6977,
-      "sbert_cosine": 0.7854
+      "bleu": 0.4016,
+      "rouge_l": 0.7563,
+      "bertscore_f1": 0.8986,
+      "bertscore_rescaled": 0.6962,
+      "sbert_cosine": 0.8013
     }
   ],
   "features": [
@@ -55,27 +55,27 @@
     },
     {
       "generation": "T1",
-      "ttr": 0.6523,
-      "function_word_ratio": 0.4604,
-      "avg_sentence_length": 18.9443,
-      "punctuation_density": 17.4696,
-      "avg_word_length": 4.7162
+      "ttr": 0.652,
+      "function_word_ratio": 0.4606,
+      "avg_sentence_length": 18.9403,
+      "punctuation_density": 17.4818,
+      "avg_word_length": 4.7121
     },
     {
       "generation": "T2",
-      "ttr": 0.6664,
-      "function_word_ratio": 0.4564,
-      "avg_sentence_length": 18.9185,
-      "punctuation_density": 17.7462,
-      "avg_word_length": 4.7407
+      "ttr": 0.6663,
+      "function_word_ratio": 0.4568,
+      "avg_sentence_length": 18.9087,
+      "punctuation_density": 17.7925,
+      "avg_word_length": 4.7463
     },
     {
       "generation": "T3",
-      "ttr": 0.6738,
-      "function_word_ratio": 0.4539,
-      "avg_sentence_length": 18.9711,
-      "punctuation_density": 18.01,
-      "avg_word_length": 4.7651
+      "ttr": 0.6736,
+      "function_word_ratio": 0.4551,
+      "avg_sentence_length": 18.9258,
+      "punctuation_density": 18.0844,
+      "avg_word_length": 4.7677
     }
   ]
 }
