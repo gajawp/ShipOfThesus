@@ -1,70 +1,37 @@
-%% ─────────────────────────────────────────────────────────────────────────────
-\section{Background}
-%% ─────────────────────────────────────────────────────────────────────────────
+\section{Related Work}
 
 \paragraph{Iterative paraphrasing and authorship.}
-In the work done by Tripto et al.~\cite{tripto2024ship} at ACL 2024, the authors ask whether a
-text keeps its authorship after repeated paraphrasing. They apply four paraphrasers (ChatGPT,
-PaLM2, Pegasus, DIPPER) three times over seven datasets and re-run attribution and
-machine-generated-text (MGT) detectors at each generation. Attribution accuracy degrades with
-every round, but only aggregate accuracy is reported, so \emph{which} features decay is never
-isolated---the gap our work addresses.
+\citet{tripto2024ship} pose the Ship of Theseus question directly, applying four paraphrasers
+three times across seven datasets and re-running attribution and MGT detectors at each
+generation. Accuracy degrades every round, but only aggregate accuracy is reported, so
+\emph{which} features decay, and in what order, is left open --- the gap this work addresses. We
+use their released corpus.
 
 \paragraph{Paraphrase as an evasion attack.}
-In the work done by Krishna et al.~\cite{krishna2023paraphrasing} at NeurIPS 2023, the concern is
-the robustness of AI-text detectors. They train DIPPER, an 11B-parameter discourse-level
-paraphraser with controllable lexical and order diversity, and propose a retrieval defense. One
-DIPPER pass drives DetectGPT and GPTZero toward chance, but the defense assumes the generating API
-logs its outputs.
+\citet{krishna2023paraphrasing} train DIPPER, an 11B-parameter discourse-level paraphraser, and
+show that one pass drives DetectGPT and GPTZero towards chance; their retrieval defence assumes
+the generating API logs its outputs. \citet{kirchenbauer2023watermark} bias sampling towards a
+pseudo-random ``green'' token list, a watermark that survives light edits but weakens under
+paraphrasing. Both defences need cooperation from the generator, which frames our RQ3: if
+deliberate marks are erased, is there an \emph{involuntary} one left in the text itself?
 
-\paragraph{Zero-shot MGT detection.}
-In the work done by Mitchell et al.~\cite{mitchell2023detectgpt} at ICML 2023, the goal is to
-detect generated text without labeled data. DetectGPT compares a text's log-likelihood with that of
-small perturbations of it, exploiting negative curvature of the model's probability surface. It
-beats prior zero-shot baselines but needs white-box likelihoods and collapses under paraphrasing.
+\paragraph{Detecting machine-generated text.}
+DetectGPT \citep{mitchell2023detectgpt} exploits negative curvature of a model's log-likelihood
+surface, GLTR \citep{gehrmann2019gltr} colours tokens by their rank under a language model, and
+\citet{ippolito2020automatic} show that decoding strategies fooling humans make text easier for
+classifiers. All three rest on token-level surface cues --- precisely what a paraphrase rewrites.
 
-\paragraph{Attribution across neural generators.}
-In the work done by Uchendu et al.~\cite{uchendu2020authorship} at EMNLP 2020, authorship
-attribution is extended from human writers to neural text generators. They benchmark stylometric,
-deep-learning and transformer classifiers on three tasks over eight neural generators. Although
-generators are largely separable, only single-pass text is tested, leaving open whether their
-signatures survive rewriting.
-
-\paragraph{Content-independent author representations.}
-In the work done by Rivera-Soto et al.~\cite{riverasoto2021learning} at EMNLP 2021, the question is
-whether one authorship representation transfers across domains. They train a Transformer encoder
-contrastively on Reddit, Amazon and fan-fiction so that same-author documents embed together.
-Although the representations transfer across domains, they are evaluated on unaltered writing,
-so whether they survive machine paraphrasing is untested.
+\paragraph{Attribution and author representations.}
+\citet{uchendu2020authorship} extend attribution from human writers to neural generators and find
+generators largely separable, but test only single-pass text; \citet{riverasoto2021learning} learn
+content-independent author representations that transfer across domains, yet evaluate on unaltered
+writing. Neither asks whether those signatures survive machine rewriting, or where the signal goes
+when they do not.
 
 \paragraph{Measuring semantic retention.}
-In the work done by Zhang et al.~\cite{zhang2020bertscore} at ICLR 2020, the problem is evaluating
-generated text beyond $n$-gram overlap. BERTScore greedily matches candidate and reference tokens
-by contextual-embedding similarity. It tracks human adequacy judgments far better than
-BLEU~\cite{papineni2002bleu}, but it is blind to style, so we pair it with explicit stylometry.
-
-\paragraph{Distributional gap between neural and human text.}
-In the work done by Pillutla et al.~\cite{pillutla2021mauve} at NeurIPS 2021, the problem is
-measuring how far a model's text distribution is from human text. MAUVE compares the two
-distributions in an embedding space using divergence frontiers. It correlates well with human
-quality judgments, but it scores whole corpora, not individual documents, so it cannot trace one
-text's identity across generations.
-
-\paragraph{Watermarking LLM outputs.}
-In the work done by Kirchenbauer et al.~\cite{kirchenbauer2023watermark} at ICML 2023, the goal is
-to make LLM text verifiably detectable. They bias sampling toward a pseudo-random ``green'' token
-list and detect it with a statistical test. The watermark survives light edits but weakens under
-paraphrasing, which motivates asking whether the paraphraser leaves a fingerprint of its own (RQ3).
-
-\paragraph{Detection and human judgment.}
-In the work done by Ippolito et al.~\cite{ippolito2020automatic} at ACL 2020, the authors study how
-decoding strategy affects human and automatic detection of generated text. They benchmark three
-sampling methods with expert human raters and fine-tuned BERT classifiers. Sampling that fools
-humans makes text easier for classifiers to detect, so both are needed; yet both rely on surface
-cues that a paraphrase rewrites.
-
-\paragraph{Visual statistical detection.}
-In the work done by Gehrmann et al.~\cite{gehrmann2019gltr} at ACL 2019 (System Demonstrations),
-the goal is to help humans spot generated text. GLTR colours each token by its rank under a
-language model, exposing unusually predictable text. It raised human detection rates from 54\% to
-72\%, but its token-level signal is exactly what a paraphrase replaces.
+BERTScore \citep{zhang2020bertscore} and SBERT \citep{reimers2019sentencebert} track meaning far
+better than BLEU \citep{papineni2002bleu} but are blind to style, so we pair them with explicit
+stylometry; MAUVE \citep{pillutla2021mauve} scores whole corpora rather than documents, so it
+cannot trace one text across generations. Because embedding metrics are soft --- a paraphrase
+swapping \emph{1991} for \emph{the early nineties} still scores well --- we add an exact-match
+named-entity audit as a strict content test.

@@ -1,22 +1,41 @@
-%% ─────────────────────────────────────────────────────────────────────────────
-\section{Problem Description}
-%% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
 
 A machine paraphrase preserves \emph{what} a text says while rewriting \emph{how} it says it.
-Applied repeatedly, this poses the Ship of Theseus question for authorship: after a document
-has been paraphrased three times by a large language model, whose text is it?
-Authorship attribution, machine-generated text (MGT) detection, plagiarism analysis, and
-forensic provenance all assume a stable stylistic signal survives in a document; paraphrasing
-cheaply defeats that assumption.
+Applied repeatedly, it poses the Ship of Theseus question for authorship: a document whose every
+word, sentence boundary and syntactic construction has been replaced by a language model still
+carries its original meaning --- but does it still carry its author?
 
-We therefore measure identity decay \emph{quantitatively} rather than as a single pass/fail
-outcome, tracking generation by generation which linguistic properties are destroyed first and
-which persist. Three questions organize the work:
-\textbf{(RQ1)} Which stylometric features decay before semantic content does?
-\textbf{(RQ2)} At which generation does authorship attribution become unreliable?
-\textbf{(RQ3)} Does the paraphraser leave a recoverable fingerprint, so that authorial identity
-is not merely erased but \emph{replaced}?
-Our contribution is a decay curve that separates human-author signal loss from model-fingerprint
-gain. This update adds the RQ2 attribution experiments, an entity audit and full-length meaning
-scores.
-Code, data pipeline and results: \url{https://github.com/gajawp/ShipOfThesus}.
+The question is not only philosophical. Authorship attribution, machine-generated-text (MGT)
+detection, plagiarism analysis and forensic provenance all assume that a stable stylistic signal
+survives in a document. A single paraphrasing pass is cheap, is available in any chat interface,
+and is already known to defeat detectors \citep{krishna2023paraphrasing, mitchell2023detectgpt}.
+What is not known is \emph{how} that failure happens: which properties of a text are destroyed
+first, whether the loss is abrupt or gradual, and whether anything recoverable is left behind.
+\citet{tripto2024ship} establish that attribution accuracy falls with each paraphrase round, but
+report only aggregate accuracy, so the mechanism remains hidden.
+
+We treat identity decay as a measurement problem rather than a pass/fail outcome, tracking a
+fixed set of linguistic properties generation by generation on a common scale. Three questions
+organise the work:
+
+\begin{itemize}[noitemsep,topsep=3pt,leftmargin=*]
+  \item \textbf{RQ1 (style vs.\ content).} Which linguistic ``planks'' are replaced first ---
+        stylistic features, or semantic content?
+  \item \textbf{RQ2 (the point of no return).} At which generation does authorship attribution
+        become unreliable, and is the drop sharp or gradual?
+  \item \textbf{RQ3 (paraphraser fingerprints).} Does each paraphraser leave distinct ``wood
+        grain'', so that identity is not merely erased but \emph{replaced}?
+\end{itemize}
+
+Our contributions are: \textbf{(1)} a \emph{common retention scale} that places ten lexical,
+syntactic and semantic feature families, named-entity survival and authorship attribution on one
+axis, making style decay and content decay directly comparable (\S\ref{sec:rq1});
+\textbf{(2)} a \emph{located point of no return} --- attribution collapses at the first paraphrase
+for ChatGPT and DIPPER, with 75--90\% of the three-round loss incurred at T1, and only
+paraphrasers that leave most sentences untouched keep the author recognisable to T3
+(\S\ref{sec:rq2}); \textbf{(3)} evidence that identity is \emph{transferred, not deleted}, from
+three independent tests --- an open-set model that may abstain, the behaviour of text written by
+the paraphraser's own model, and a paraphraser-identification classifier that transfers to unseen
+domains (\S\ref{sec:rq3}, \S\ref{sec:discussion}); and \textbf{(4)} a reproducible audit
+pipeline and an interactive decay dashboard, released at
+\url{https://github.com/gajawp/ShipOfThesus}.

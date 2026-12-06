@@ -1,0 +1,62 @@
+\section*{Limitations}
+
+\paragraph{Closed-set attribution.}
+The 7-way attribution models must choose among seven sources. Our open-set experiment
+(\S\ref{sec:replacement}) shows the pull towards OpenAI is not an artefact of forced choice, but
+it uses a single confidence threshold on one model family; a fully open-world evaluation with
+held-out generators remains future work. The OpenAI source and the ChatGPT paraphraser also come
+from the same provider, so part of the effect may reflect model-family similarity rather than that
+specific paraphraser --- the PaLM2 result (PaLM text retains $A=0.96$ under PaLM2 paraphrasing)
+is a second, independent instance of the same pattern, but two providers is a small sample.
+
+\paragraph{The point of no return depends on a threshold.}
+We define it as the first generation with $A<0.5$. ChatGPT fails at T1 for any cut-off between 0.4
+and 0.6, but PaLM2 moves from T1 to beyond T3 across that range, so for borderline paraphrasers the
+full curve (Figure~\ref{fig:attribution}) should be read rather than the single crossing point.
+
+\paragraph{Entity matching is exact.}
+Reworded entities (\emph{24 july 1991} vs.\ \emph{july 24, 1991}) count as lost, so
+Table~\ref{tab:entities} is a lower bound on content survival. Fuzzy or embedding-based entity
+matching would raise all recall values; the \emph{relative} ordering across paraphrasers and the
+linear shape of the decay are unlikely to change, but the absolute level would.
+
+\paragraph{Models and features.}
+Our attribution models are stylometric and character-level, not neural. A fine-tuned
+transformer might resist paraphrasing better, and we did not test one; our claims about the point
+of no return therefore hold for feature-based attribution, which is the setting where the
+\emph{mechanism} is interpretable. Syntactic features come from spaCy's small English model, whose
+parser and NER make errors that add noise (though the same noise applies to every generation, so
+it should not bias the comparison).
+
+\paragraph{Corpus scope.}
+All results are English, from seven Reddit/news/review/science domains, with four paraphraser
+models available in 2023--24. DIPPER (high) was excluded as degenerate --- a property of the
+released corpus rather than of the method --- which removes one high-diversity setting from the
+comparison. Paraphrases are also shorter than their originals on average; we exclude document
+length from every classifier, but length-correlated style effects may remain.
+
+\paragraph{RQ3 label set.}
+The fingerprint classifier chooses among six \emph{known} paraphrasers. It would not recognise an
+unseen paraphraser, and we have not measured how it behaves on un-paraphrased text, so it is a
+closed-set attribution of the rewriting operation rather than a general-purpose paraphrase
+detector.
+
+\section*{Ethical Considerations}
+
+This work uses a publicly released research corpus \citep{tripto2024ship} containing no private
+data; the human-written texts are drawn from public sources (BBC, Reddit, Yelp, scientific
+abstracts), and we add no new human subjects or annotations.
+
+The dual-use tension is direct: a study of how paraphrasing defeats attribution is also a map of
+how to defeat attribution. We judge publication net-positive because the evasion itself is already
+trivial, documented and freely available \citep{krishna2023paraphrasing}, whereas the defensive
+findings are not: that one pass suffices, that failure is confident rather than uncertain, and
+that the paraphraser leaves a recoverable signature.
+
+The result we would most like practitioners to take away is a cautionary one. Paraphrasing is a
+legitimate and common act --- for non-native speakers, for editing, for accessibility --- and our
+data show that a human who paraphrases their own writing is not merely missed by a detector but
+\emph{actively attributed to an LLM} (61\% of human texts to OpenAI after three ChatGPT rounds).
+Attribution and MGT-detection systems should not be used as evidence of misconduct against
+individuals; the failure mode we document falls hardest on exactly the writers most likely to use
+paraphrasing tools for legitimate reasons.

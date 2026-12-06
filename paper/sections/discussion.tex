@@ -1,0 +1,58 @@
+\section{Discussion: The Paradox of Authorial Identity}
+\label{sec:discussion}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{decay_curves/synthesis.png}
+\caption{The whole audit on one axis. \textbf{A:} four measures of how much of the original
+survives, on the retention scale (0 = an unrelated author or chance). \textbf{B:} two measures of
+the paraphraser's own identity taking its place. Everything in A falls; everything in B rises.}
+\label{fig:synthesis}
+\end{figure*}
+
+Figure~\ref{fig:synthesis} collects the audit. Three conclusions follow, and together they answer
+the question the project was built around: \emph{if every linguistic marker is replaced by an AI
+but the meaning remains, who is the author?}
+
+\paragraph{The hull survives; the planks do not.}
+Meaning is the most retained property for every LLM paraphraser (0.86 at T3 for ChatGPT), while
+all ten style families fall to an unrelated author's level. Between those extremes sit named
+entities (0.61), which behave like content but decay gradually, where style collapses at once. The
+ship keeps its cargo; it does not keep its planks, and it is the planks that encode authorship.
+
+\paragraph{Replacement is the right metaphor, not erasure.}
+This is the finding we did not expect. Four independent observations agree that the author's style
+is overwritten by the paraphraser's own rather than simply removed. \textbf{Direction:} several
+features pass \emph{through} the unrelated-author point ($R<0$) --- ChatGPT does not neutralise the
+reading grade, it raises it to its own (\S\ref{sec:rq1}). \textbf{Concentration:} misattributions
+do not scatter; 64\% of non-OpenAI texts land on OpenAI after three ChatGPT rounds
+(\S\ref{sec:replacement}). \textbf{Confidence:} given the option to abstain the model does not
+take it --- rejection stays at 10\%, as on un-paraphrased text, and the OpenAI share \emph{rises}; this is
+positive evidence for a new author, not an absence of evidence for the old one. \textbf{Self-paraphrase:} OpenAI-written text becomes \emph{more} attributable
+under ChatGPT paraphrasing ($0.86\!\to\!0.94$) while every other author collapses --- the decisive
+control, since an erasure process cannot make one particular author easier to recognise. RQ3 closes the loop from the other side: the replacement
+wood has a visible grain, identifiable in 57\% of texts, 53\% in a domain never seen in training,
+and strengthening with each round (53\%$\to$61\%) exactly as the author's own fades.
+
+\paragraph{Two failure modes, not one.}
+ChatGPT produces \emph{confident misattribution} --- the text acquires a new, coherent style, so a
+classifier answers fluently and wrongly, and a reject option does not save it. DIPPER produces
+\emph{genuine erasure} --- its rejection rate doubles and a classifier can at least signal that it
+does not know. A detector tuned to notice low confidence catches the second and is silently
+defeated by the first.
+
+\paragraph{So who is the author?}
+Our data support a specific answer rather than a shrug. Authorship, operationalised as a
+recoverable stylistic signal, \emph{transfers}: after a single ChatGPT pass, 78\% of the evidence
+identifying the original author is gone, and the strongest remaining stylistic signal in the
+document identifies \emph{the paraphraser}. The human contributes the semantic content --- which
+survives nearly intact and which no stylometric method we used can attribute --- while the machine
+contributes essentially all of the recoverable form. The ship has not become no one's ship; it has
+quietly changed owner, and the new owner has signed its work.
+
+\paragraph{Practical implications.}
+\textbf{(1) One pass is the threat model}: defences assuming degradation accumulates over rounds
+are mis-specified. \textbf{(2) False accusation is the likelier harm} than missed detection.
+\textbf{(3) Paraphraser identification is a viable forensic layer} --- it needs neither API logs
+\citep{krishna2023paraphrasing} nor a cooperative generator \citep{kirchenbauer2023watermark},
+and gets \emph{easier} the more the attacker paraphrases.

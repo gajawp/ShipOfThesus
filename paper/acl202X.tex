@@ -1,71 +1,70 @@
 %%
-%% ACM SIG Proceedings Template
-%% Project Report, Update 2 (Weeks 1-10)
-%% Sections live in sections/*.tex; figures are read from ../figures/
-%% Team 5: The Paradox of Authorial Identity
+%% The Paradox of Authorial Identity -- final paper (Weeks 13-14)
+%% Official ACL two-column format: acl.sty and acl_natbib.bst sit beside this file.
 %%
-\documentclass[sigconf,nonacm]{acmart}
+%% Build:  pdflatex acl202X && bibtex acl202X && pdflatex acl202X && pdflatex acl202X
+%% Figures are read from ../figures/ (upload figures/ alongside paper/ on Overleaf).
+%%
+\documentclass[11pt]{article}
 
+\usepackage[final]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{multirow}
-\usepackage{microtype}
-\usepackage{url}
+\usepackage{amsmath}
 \usepackage{enumitem}
-\graphicspath{{../figures/}}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\graphicspath{{../figures/}{figures/}}
 \setlength{\emergencystretch}{3em}
 
-\settopmatter{printacmref=false}
-\renewcommand\footnotetextcopyrightpermission[1]{}
-\pagestyle{plain}
-
-\begin{document}
-
-\title{The Paradox of Authorial Identity: Measuring Style Decay
+\title{The Paradox of Authorial Identity: Measuring Style Decay\\
 and Semantic Retention Under Iterative LLM Paraphrasing}
 
-\author{Preethi Gajawada}
-\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
-\email{gajawada.p@northeastern.edu}
+\author{
+  Preethi Gajawada \quad Tanmayee Durga Bulusu \quad
+  Madhu Babu Cherukuri \quad Teja Papadasu \\
+  Khoury College of Computer Sciences, Northeastern University, Boston, MA, USA \\
+  \texttt{\{gajawada.p, bulusu.t, cherukuri.m, papadasu.t\}@northeastern.edu}
+}
 
-\author{Tanmayee Durga Bulusu}
-\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
-\email{bulusu.t@northeastern.edu}
-
-\author{Madhu Babu Cherukuri}
-\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
-\email{cherukuri.m@northeastern.edu}
-
-\author{Teja Papadasu}
-\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
-\email{papadasu.v@northeastern.edu}
+\begin{document}
+\maketitle
 
 \begin{abstract}
-A machine paraphrase keeps \emph{what} a text says while rewriting \emph{how} it says it. We ask
-a Ship-of-Theseus question for authorship: after three rounds of LLM paraphrasing, does a document
-still carry its author's identity? On the Ship of Theseus corpus (seven domains, seven text
-sources, seven paraphraser settings) we find that wording is replaced in a single pass while
-meaning is largely kept. Comparing ten lexical, syntactic and semantic feature families on a
-common scale, style is replaced long before meaning, and the syntactic skeleton goes as fast as
-the lexical skin. Attribution models trained on un-paraphrased text lose about three quarters of
-their above-chance accuracy after one ChatGPT pass, so the point of no return is the first
-paraphrase for ChatGPT and DIPPER (the second for PaLM2; conservative settings stay recognisable
-to T3). Misattributed texts are not scattered: 61\% of human-written texts are attributed to
-OpenAI after three ChatGPT rounds. A classifier on style features alone names the paraphraser in
-57\% of texts (chance 17\%), consistent with the author's identity being replaced, not just erased.
+A machine paraphrase keeps \emph{what} a text says while rewriting \emph{how} it says it. Applied
+repeatedly, this poses a Ship-of-Theseus question for authorship: once every linguistic plank has
+been replaced, whose text is it? On the Ship of Theseus corpus (seven domains, seven sources,
+seven paraphraser settings, three rounds) we place ten lexical, syntactic and semantic feature
+families on one retention scale and track them alongside authorship attribution over 16{,}386
+document chains. Style is replaced long before meaning, and almost all of it in a single pass: at
+T3 every style family sits near an unrelated author's level while 86\% of the meaning remains, and
+the syntactic skeleton goes as fast as the lexical skin. Attribution models trained on
+un-paraphrased text lose 78\% of their above-chance signal after one ChatGPT pass, placing the
+point of no return at the \emph{first} paraphrase. The lost identity is not scattered but
+replaced: 61\% of human texts are attributed to OpenAI after three ChatGPT rounds, the model
+remains as confident as on originals when given the option to abstain, text written \emph{by}
+OpenAI becomes \emph{more} attributable under ChatGPT paraphrasing ($0.86\!\to\!0.94$), and a
+classifier names the paraphraser from style alone in 57\% of texts (chance 17\%), transferring to
+unseen domains. Iterative paraphrasing does not dissolve authorship; it transfers it.
 \end{abstract}
-
-\maketitle
 
 \input{sections/introduction}
 \input{sections/related_work}
 \input{sections/dataset}
 \input{sections/methodology}
 \input{sections/results}
-\input{sections/plan}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/limitations}
 
-%% ─────────────────────────────────────────────────────────────────────────────
-\bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
+\bibliographystyle{acl_natbib}
 
 \end{document}

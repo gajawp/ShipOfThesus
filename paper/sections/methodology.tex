@@ -1,55 +1,87 @@
-%% ─────────────────────────────────────────────────────────────────────────────
 \section{Methodology}
-%% ─────────────────────────────────────────────────────────────────────────────
+\label{sec:method}
 
-Every paraphrase T$k$ is compared with its \emph{own} original T0 (not with T$k\!-\!1$), so all
+Every paraphrase T$k$ is compared with its \emph{own} original T0 (never with T$k\!-\!1$), so all
 scores measure cumulative divergence from the original author.
 
-\subsection{Wording and Meaning}
-\textbf{Wording kept:} BLEU-4~\cite{papineni2002bleu} (smoothed) and ROUGE-L F1~\cite{lin2004rouge}.
-A faithful paraphrase scores low on both, so we read them only as surface replacement.
-\textbf{Meaning kept:} BERTScore F1~\cite{zhang2020bertscore} (distilbert-base-uncased), rescaled
-with the official baseline so that unrelated text scores $\approx$0, and SBERT
-cosine~\cite{reimers2019sentencebert} (all-MiniLM-L6-v2). SBERT reads at most 256 word pieces,
-which truncated 43\% of our originals in Update~1. Long texts are now split into whole-sentence
-chunks that fit the window and embedded as the token-weighted mean of the chunk embeddings, so the
-whole document is compared.
+\paragraph{Wording and meaning.}
+\textbf{Wording kept:} BLEU-4 \citep{papineni2002bleu} (smoothed) and ROUGE-L F1
+\citep{lin2004rouge}, read strictly as surface replacement and never as a semantic measure.
+\textbf{Meaning kept:} BERTScore F1 \citep{zhang2020bertscore}, rescaled with the official
+baseline so unrelated text scores $\approx$0, and SBERT cosine \citep{reimers2019sentencebert}
+(all-MiniLM-L6-v2). SBERT reads at most 256 word pieces, which truncated 43\% of our originals, so
+long texts are split into whole-sentence chunks that fit the window and embedded as the
+token-weighted mean of the chunk embeddings.
 
 \subsection{RQ1: Feature Families on One Scale}
-Corpus averages hide change (a feature can keep its mean while every document moves), so each
-document is compared with its own T0 on ten feature families from one spaCy parse.
-\emph{Lexical (skin):} word choice (Jaccard), a 198-word function-word profile, a 12-mark
-punctuation profile, lexical richness (MATTR, word length).
-\emph{Syntactic (skeleton):} sentence shape (mean, s.d.\ of length), POS distribution,
-dependency-label distribution, tree depth, Flesch--Kincaid grade.
-\emph{Meaning (hull):} SBERT. Distributions are compared with Jensen--Shannon distance and scalars
-with the RMS difference of $z$-scores. Each distance is divided by the distance between the T0 and
-five unrelated T0s of the same domain, giving retention
+
+Corpus averages hide change --- a feature can keep its mean while every document moves --- so each
+document is compared with its own T0 on ten feature families from a single spaCy parse.
+\emph{Lexical (the skin):} word choice, a 198-word function-word profile, a 12-mark punctuation
+profile, lexical richness (MATTR, word length). \emph{Syntactic (the skeleton):} sentence shape
+(mean, s.d.\ of length), POS distribution, dependency-label distribution, tree depth,
+Flesch--Kincaid grade. \emph{Semantic (the hull):} SBERT.
+
+Distributions are compared with Jensen--Shannon distance, scalars with the RMS difference of
+$z$-scores, word choice with Jaccard distance and meaning with cosine distance. Because these
+units are not comparable, each distance is divided by the distance from the same T0 to five
+unrelated T0s of the same domain, giving \textbf{retention}
 \[
-R = 1 - d(\mathrm{T}k,\mathrm{T0})\,/\,d(\mathrm{unrelated},\mathrm{T0}),
+R = 1 - d(\mathrm{T}k,\mathrm{T0}) \,/\, d(\mathrm{unrelated},\mathrm{T0}),
 \]
-where $R=1$ is unchanged, $R=0$ as different as another author's document and $R<0$ pushed beyond
-it. We report 95\% bootstrap CIs and Holm-corrected paired Wilcoxon tests.
-A complementary \textbf{entity audit} extracts lower-cased spaCy named-entity sets for every T0 and
-T1 of all 19{,}174 article--source pairs and measures entity \emph{recall} (share of T0 entities
-kept; low = dropped) and \emph{precision} (share of T1 entities found in T0; low = introduced).
+where $R=1$ is unchanged, $R=0$ is as different from T0 as another author's document, and $R<0$
+means pushed \emph{beyond} an unrelated document --- the feature was overwritten, not merely
+erased. We report 95\% bootstrap CIs over documents and Holm-corrected paired Wilcoxon tests.
+
+\paragraph{Entity audit.}
+SBERT is a soft measure. As a strict content test we extract spaCy named entities of 15 specific
+types, normalise them (lower-cased, leading articles stripped) and compare entity \emph{sets} at
+every generation: recall is the share of T0 entities that survive, precision the share of T$k$'s
+entities that came from T0. Exact matching counts reworded entities (\emph{24 july 1991} vs.\
+\emph{july 24, 1991}) as lost, so recall is a lower bound on content survival.
 
 \subsection{RQ2: Attribution Across Generations}
+
 \textbf{Data.} Models are trained on the un-paraphrased train files (19{,}200 texts, seven
-sources; 16{,}287 train / 2{,}913 validation texts, split by key) and tested on every version of
-the 16{,}386 aligned chains: T0 plus 21 paraphrases, $\approx$360k texts that share no key with
-the training data.
-\textbf{Models.} (i) \emph{Stylometric SVM}: 233 length-independent style rates (198 function
-words, 12 punctuation marks, word-length histogram, mean and s.d.\ of word and sentence length,
-MATTR, character-class rates), standardised, RBF SVM. Document length itself is excluded so a model
-cannot win by length alone. (ii) \emph{Character n-grams}: TF-IDF of character 2--4-grams (200k
-features, case kept), multinomial logistic regression. Both are class-balanced; $C$ is chosen on
-the validation keys by macro-F1, then the model is refit on all training texts.
-\textbf{Tasks.} 7-way \emph{source} attribution (Human + six LLMs) and binary \emph{Human vs.\ AI}.
-\textbf{Decay measure.} Macro-F1 at each generation, rescaled as \emph{attribution retention}
+sources; 16{,}287 train / 2{,}913 validation, split by key) and tested on every version of the
+16{,}386 aligned chains --- T0 plus 21 paraphrases, $\approx$360k texts sharing no key with the
+training data. Training and testing therefore never touch the same paraphrase level or document.
+
+\textbf{Models.} (i) A \emph{stylometric SVM} over 233 length-independent style rates (198
+function words, 12 punctuation marks, a word-length histogram, mean and s.d.\ of word and sentence
+length, MATTR, character-class rates), standardised, RBF kernel. (ii) \emph{Character $n$-grams}:
+TF-IDF over character 2--4-grams (200k features, case preserved) with multinomial logistic
+regression. Document length is excluded from both, so no model can win by length alone; both are
+class-balanced, with $C$ tuned on validation keys and the model refit on all training texts. Tasks
+are 7-way \emph{source} attribution and binary \emph{Human vs.\ AI}.
+
+\textbf{Decay measure.} Macro-F1 at each generation, rescaled as \textbf{attribution retention}
 \[
-A = (F1_{\mathrm{T}k} - F1_{\mathrm{chance}}) / (F1_{\mathrm{T0}} - F1_{\mathrm{chance}}),
+A = (\mathrm{F1}_{\mathrm{T}k} - \mathrm{F1}_{\mathrm{chance}}) /
+    (\mathrm{F1}_{\mathrm{T0}} - \mathrm{F1}_{\mathrm{chance}}),
 \]
-the same reading as $R$ (1 = as attributable as the original, 0 = chance; chance is a uniform
-random guesser). The \textbf{point of no return} is the first generation with $A<0.5$, i.e.\ more
-than half of the above-chance signal lost. Confusion matrices show where misattributed texts go.
+read exactly like $R$ (chance macro-F1 $\approx$0.14). The \textbf{point of no return} is the
+first generation with $A<0.5$. We bootstrap whole chains (200 resamples, by document) for CIs.
+
+\paragraph{Erasure or replacement?}
+Three tests distinguish the two. \textbf{(i) Confusion structure:} do misattributed texts scatter
+or concentrate? \textbf{(ii) An open-set model that may abstain:} a closed-set classifier must
+name one of seven sources, so concentration could be an artefact of forced choice. We threshold
+the maximum class probability at $\tau$, calibrated on validation keys to reject 10\% of
+un-paraphrased texts as ``unknown'', and re-measure on 3{,}500 chains. \textbf{(iii)
+Self-paraphrase:} if paraphrasing merely erased style, every source would decay alike, so we split
+the decay by true source and ask whether a model's own text resists its own paraphraser.
+
+\subsection{RQ3: Paraphraser Fingerprints}
+
+We sample 1{,}200 documents, take their T1--T3 outputs from six paraphraser settings (18 texts per
+document, 21{,}600 in all), profile each with the same 280 style features as RQ1 (length
+excluded), and train logistic-regression and gradient-boosting classifiers to name the
+paraphraser. Chance is 1/6 = 17\%.
+
+The split is by \emph{document}, so all 18 texts of a document fall on one side and a classifier
+cannot recognise a document instead of a paraphraser; we repeat over ten random splits. Because a
+within-domain split could still let the model read a domain cue, we additionally run
+\textbf{leave-one-domain-out}: train on six domains, test on the seventh. We compare feature
+subsets to locate the fingerprint, and group the six settings into four model families to separate
+confusions \emph{between} models from confusions between settings of the same model.
