@@ -96,10 +96,32 @@ if complete.empty:
     st.error("No complete T0–T3 chain for this combination.")
     st.stop()
 
-idx = st.sidebar.selectbox(f"Document  ({len(complete):,} available)", complete.index,
-                           format_func=lambda i: f"{complete.at[i, 'key']}  "
-                                                 f"({len(complete.at[i, 'T0'].split())} words)")
-row = complete.loc[idx]
+complete["words"] = complete["T0"].str.split().str.len()
+
+# A domain/source/paraphraser combination can offer hundreds of chains, so the picker is
+# narrowed by length first and can be rolled at random — handy when demonstrating live, and
+# honest, because the document is then not one we chose to flatter the result.
+lo, hi = int(complete.words.min()), int(complete.words.max())
+if lo < hi:
+    floor = st.sidebar.slider("Minimum length (words)", lo, hi, min(lo, 120) if hi > 120 else lo,
+                              help="Short texts give noisy per-document estimates.")
+    pool = complete[complete.words >= floor].reset_index(drop=True)
+else:
+    pool = complete
+if pool.empty:
+    pool = complete
+
+state_key = f"doc::{dataset}::{source}::{paraphraser}::{len(pool)}"
+if st.sidebar.button("🎲  Roll a random document", width="stretch"):
+    st.session_state[state_key] = int(np.random.default_rng().integers(len(pool)))
+start = min(st.session_state.get(state_key, 0), len(pool) - 1)
+
+idx = st.sidebar.selectbox(f"Document  ({len(pool):,} of {len(complete):,})", pool.index,
+                           index=start,
+                           format_func=lambda i: f"{pool.at[i, 'key']}  "
+                                                 f"({pool.at[i, 'words']} words)")
+st.sidebar.caption("Type in the box to jump to a document key, or roll one at random.")
+row = pool.loc[idx]
 texts = chain_texts(row, paraphraser)
 
 st.sidebar.divider()

@@ -252,30 +252,35 @@ const note = (s, t) => s.addNotes(t);
 
 // ── 11. Dashboard ────────────────────────────────────────────────
 {
-  const s = content("The decay dashboard  ·  live demonstration", "streamlit run streamlit_app/app.py  —  pick any document and watch its style drift");
-  card(s, { x: 0.56, y: 1.42, w: 6.0, h: 2.6, color: COL.blue, label: "TAB 1  ·  STYLE DRIFT (LIVE)",
-    title: "One document, measured on demand", titleSize: 15,
-    body: "Choose a domain, the author of T0, a paraphraser and a document. The app then computes, live:\n•  word-level T0 vs. T3 diff — what was dropped, what was introduced\n•  wording kept vs. meaning kept at each generation\n•  the five stylometric features along the chain\n•  all ten RQ1 feature families on the retention scale", bodySize: 11.5 });
-  card(s, { x: 6.77, y: 1.42, w: 6.0, h: 2.6, color: COL.green, label: "TABS 2–5  ·  THE CORPUS RESULTS",
-    title: "RQ1 · RQ2 · RQ3 · The paradox", titleSize: 15,
-    body: "Every headline number in this deck is reproduced from the committed result tables in experiments/ — retention by family, the point-of-no-return table, the fingerprint confusion matrix and cross-domain transfer, and the synthesis.\n\nEach chart carries a table view beside it, and heavy models load lazily so the app starts instantly.", bodySize: 11.5 });
+  const s = content("The decay dashboard  \u00B7  live demonstration", "streamlit run streamlit_app/app.py  \u2014  the audience picks the document, the app measures it on the spot");
+  const SHOT = (f) => `${__dirname}/screenshots/${f}`;
+
+  // the controls, then the two things the demo shows
+  img(s, SHOT("dash_sidebar.png"), 0.56, 1.44, 1.12, 0.273);
+  img(s, SHOT("dash_diff.png"), 1.92, 1.44, 6.5, 2.272);
+  s.addText("T0 vs. T3 for xsum-3981: red = words the original lost, green = words ChatGPT introduced. 31% of word types survive.",
+    { x: 1.92, y: 4.34, w: 6.5, h: 0.5, fontFace: FONT, fontSize: 9.5, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
+
+  img(s, SHOT("dash_families.png"), 8.72, 1.44, 4.05, 1.368);
+  s.addText("The same document on the RQ1 retention scale: meaning 0.93, every style family at or below zero, readability \u22121.6.",
+    { x: 8.72, y: 4.46, w: 4.05, h: 0.6, fontFace: FONT, fontSize: 9.5, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
 
   const steps = [
-    ["1", "Pick a document", "news · Human · ChatGPT"],
-    ["2", "Read the diff", "green = new words, red = lost"],
+    ["1", "Pick a document", "or roll one at random"],
+    ["2", "Read the diff", "almost every word is new"],
     ["3", "Watch the split", "wording falls, meaning holds"],
-    ["4", "Measure families", "style ≈ 0.2, meaning ≈ 0.9"],
+    ["4", "Measure the families", "the paper's result, one document"],
   ];
   steps.forEach(([num, t, cap], i) => {
     const x = 0.56 + i * 3.08;
-    s.addShape("roundRect", { x, y: 4.28, w: 2.86, h: 1.36, rectRadius: 0.1, fill: { color: COL.bg }, line: { color: COL.steel, width: 1 } });
-    s.addShape("ellipse", { x: x + 0.18, y: 4.44, w: 0.42, h: 0.42, fill: { color: COL.blue }, line: { color: COL.blue, width: 0 } });
-    s.addText(num, { x: x + 0.18, y: 4.44, w: 0.42, h: 0.42, fontFace: FONT, fontSize: 13, bold: true, color: COL.white, align: "center", valign: "middle", margin: 0, isTextBox: true });
-    s.addText(t, { x: x + 0.72, y: 4.46, w: 2.0, h: 0.34, fontFace: FONT, fontSize: 12.5, bold: true, color: COL.navy, margin: 0, isTextBox: true });
-    s.addText(cap, { x: x + 0.2, y: 4.98, w: 2.5, h: 0.5, fontFace: FONT, fontSize: 10, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
+    s.addShape("roundRect", { x, y: 5.14, w: 2.86, h: 1.0, rectRadius: 0.1, fill: { color: COL.bg }, line: { color: COL.steel, width: 1 } });
+    s.addShape("ellipse", { x: x + 0.18, y: 5.3, w: 0.36, h: 0.36, fill: { color: COL.blue }, line: { color: COL.blue, width: 0 } });
+    s.addText(num, { x: x + 0.18, y: 5.3, w: 0.36, h: 0.36, fontFace: FONT, fontSize: 12, bold: true, color: COL.white, align: "center", valign: "middle", margin: 0, isTextBox: true });
+    s.addText(t, { x: x + 0.64, y: 5.3, w: 2.1, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: COL.navy, margin: 0, valign: "middle", isTextBox: true });
+    s.addText(cap, { x: x + 0.2, y: 5.72, w: 2.5, h: 0.34, fontFace: FONT, fontSize: 9.5, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
   });
-  banner(s, "Demo plan: open a news document, show T0 vs. T3 side by side, then press “Measure the feature families” — style ≈ 0.2 while meaning stays ≈ 0.9, for this one document.");
-  note(s, "Switch to the browser here. Have the app already running and a news document preloaded so nothing is waiting on SBERT. Show the diff first - it is the most visceral moment, almost every word is green - then the feature-family bars, which make the paper's headline true for a single document the audience just chose.");
+  banner(s, "Tabs 2\u20135 reproduce every headline number in this deck from the committed tables in experiments/ \u2014 RQ1, RQ2, RQ3 and the synthesis.", 6.3, 0.52);
+  note(s, "Switch to the browser here. Have the app already running with a news document loaded so nothing waits on SBERT. Offer to let the panel choose the document, or hit Roll a random document - the point is that we are not cherry-picking. Show the diff first, it is the most visceral moment, then press Measure the feature families: meaning stays near 0.9 while every style family sits at or below zero, which is the paper's headline reproduced live on a document chosen in the room.");
 }
 
 // ── 12. The paradox ──────────────────────────────────────────────
