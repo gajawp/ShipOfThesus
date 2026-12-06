@@ -1,0 +1,13 @@
+model,paraphraser,recall
+gradient boosting,chatgpt,0.755
+gradient boosting,dipper,0.7072222222222222
+gradient boosting,dipper(low),0.26055555555555554
+gradient boosting,palm,0.36916666666666664
+gradient boosting,pegasus(full),0.7658333333333334
+gradient boosting,pegasus(slight),0.315
+logistic regression,chatgpt,0.745
+logistic regression,dipper,0.6158333333333333
+logistic regression,dipper(low),0.31416666666666665
+logistic regression,palm,0.42527777777777775
+logistic regression,pegasus(full),0.7580555555555556
+logistic regression,pegasus(slight),0.34694444444444444
