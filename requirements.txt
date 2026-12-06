@@ -16,3 +16,6 @@ spacy>=3.7.0          # then: python -m spacy download en_core_web_sm
 # notebooks
 jupyter>=1.0.0
 nbformat>=5.9.0
+
+# dashboard (streamlit_app/)
+streamlit>=1.40.0

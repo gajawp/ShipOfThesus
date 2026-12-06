@@ -76,6 +76,52 @@
 - Report restructured into Problem, Background, Dataset, Methodology, Result Analysis, Final stage
   plan (6 pages); slides `docs/progress_update2.pptx`; notebook `07_update2_attribution.ipynb`.
 
-## Next (Weeks 11–12): RQ3
-- Paraphraser-identification classifier on T1–T3 (key-level split); does the signature grow per round?
-- Fine-tuned RoBERTa attribution (Colab); LLM-written originals analysed separately.
+## Weeks 11–12: RQ3 and the erasure-vs-replacement question
+- **Paraphraser fingerprint** (`src/attribution/paraphraser_id.py`): 1,200 documents × 6
+  paraphrasers × T1–T3 (21,600 texts), 280 style features, document-level split. Gradient boosting
+  57.5% accuracy (macro-F1 0.56) vs. 17% chance; 57.1% mean over ten splits (s.d. 0.6). Four model
+  families: 70% vs. a 33% majority baseline. Accuracy rises with the round (53% → 59% → 61%).
+  Feature ablation: length alone 20%, lexical diversity 31%, syntax 50%, lexical + function words
+  53%, all style 57.5%.
+- **Cross-domain transfer** (`paraphraser_id_cross_domain.py`, new): leave-one-domain-out gives
+  53.1% on a domain never seen in training, only 4.4 points below the within-domain result and
+  over three times chance, in all seven domains (science hardest at 45–47%). The fingerprint is a
+  paraphraser cue, not a domain cue.
+- **Per-source decay and self-paraphrase** (`source_analysis.py`, new): under ChatGPT
+  paraphrasing, recall on OpenAI-written text *rises* 0.86 → 0.94 (retention 1.12) while every
+  other source falls to 0.13; under PaLM2, PaLM text holds at 0.65 (retention 0.96). An erasure
+  process cannot make one particular author easier to recognise, so identity is **replaced**.
+  Human-written text is the most fragile for five of six paraphrasers.
+- **Open-set attribution** (`open_set.py`, new): with a reject option calibrated to refuse 10% of
+  un-paraphrased validation texts, the rejection rate after ChatGPT paraphrasing stays at 9–10%
+  (originals 8.7%), confidence barely moves (0.71 → 0.70), and the OpenAI share *rises* among
+  accepted texts (0.63 → 0.66). The pull to OpenAI is not an artefact of forced choice. DIPPER
+  behaves oppositely (rejection 0.09 → 0.20): two distinct failure modes — confident
+  misattribution vs. genuine erasure.
+- **Entity survival across the chain** (`src/features/entity_features.py`, new): extends the
+  single-pass audit to T1–T3. ChatGPT keeps 0.66 → 0.64 → 0.61 of the original entities, a
+  *linear* decay (only 45% of the loss at T1) against 82–92% front-loading for style.
+
+## Weeks 13–14: Synthesis, dashboard and final paper
+- **Synthesis figure** (`src/visualization/synthesis.py`, new): the whole audit on one axis —
+  panel A (meaning, entities, style, authorship) falls, panel B (paraphraser fingerprint,
+  attraction to the paraphraser's own model) rises. Wide and single-column variants.
+- **Decay dashboard** (`streamlit_app/`): five tabs. "Style drift (live)" measures one chosen
+  document on demand (word-level T0-vs-T3 diff, wording vs. meaning kept, stylometric features,
+  and the ten RQ1 families computed live); the other tabs present RQ1, RQ2, RQ3 and the synthesis
+  from `experiments/`. Heavy models load lazily.
+- **Final paper**: converted from ACM `sigconf` to the **official ACL two-column format**
+  (`paper/acl.sty`, `acl_natbib.bst`). Restructured into Introduction, Related Work, Dataset,
+  Methodology, Results, Discussion, Conclusion, plus unnumbered Limitations and Ethical
+  Considerations. 8 pages of content, no overfull boxes, all references and citations resolved;
+  compiled copy at `docs/project_report_final.pdf`.
+- **Code**: `src/features/semantic_features.py` implemented (cached SBERT embeddings per chain);
+  no placeholder modules remain.
+
+## Still open (future work)
+- Fine-tuned RoBERTa attribution (Colab GPU) as a neural comparison for RQ2 — our claims about the
+  point of no return hold for feature-based attribution.
+- Fuzzy / embedding-based entity matching, to turn the exact-match entity recall from a lower
+  bound into a point estimate.
+- A fully open-world evaluation with held-out generators, beyond the single-threshold reject
+  option used here.
