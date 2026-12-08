@@ -24,7 +24,9 @@ const content = (title, subtitle) => {
   footer(s, FOOT);
   return s;
 };
-const img = (s, path, x, y, w, aspect) => s.addImage({ path, x, y, w, h: w / aspect });
+const ALT = require("./alt_text.js");
+const img = (s, path, x, y, w, aspect) =>
+  s.addImage({ path, x, y, w, h: w / aspect, altText: ALT[require("path").basename(path)] || "Figure" });
 const banner = (s, text, y = 6.18, h = 0.62, color = COL.tint, ink = COL.navy) => {
   s.addShape("roundRect", { x: 0.56, y, w: 12.21, h, rectRadius: 0.06, fill: { color }, line: { color, width: 0 } });
   s.addText(text, { x: 0.82, y, w: 11.7, h, fontFace: FONT, fontSize: 14.5, bold: true, color: ink,
@@ -346,7 +348,7 @@ const note = (s, t) => s.addNotes(t);
 {
   const s = content("Deliverables", "Everything is in the repository and reproducible end to end");
   const items = [
-    [COL.blue, "RESEARCH PAPER", "8 pages, official ACL two-column format. Compiles clean — no overfull boxes, no undefined references. Limitations and Ethical Considerations included.", "paper/acl202X.tex  ·  docs/project_report_final.pdf"],
+    [COL.blue, "RESEARCH PAPER", "9 pages in the ACM proceedings template, as the course requires. Background reviews 22 conference papers; four takeaways, future directions, limitations and ethics included.", "paper/report_acm.tex  ·  docs/project_report_final.pdf"],
     [COL.green, "CODE REPOSITORY", "One logged pipeline from raw CSVs to every figure. No placeholder modules. README runs it end to end.", "github.com/gajawp/ShipOfThesus"],
     [COL.gold, "IDENTITY TRAJECTORY", "t-SNE and PCA projections with the quantitative metrics computed in the full style space — centroid distances, dispersion, machine share, silhouette.", "figures/tsne_plots/identity_trajectory_metrics.csv"],
     [COL.red, "DECAY DASHBOARD", "Five-tab Streamlit app with the live style-drift comparison demonstrated today.", "streamlit_app/app.py"],

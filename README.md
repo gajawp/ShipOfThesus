@@ -93,7 +93,7 @@ All commands run from the repository root.
 ├── experiments/                  baseline_results/, stylometry_results/, attribution_results/
 ├── figures/                      decay_curves/, tsne_plots/, attribution_charts/
 ├── streamlit_app/                the decay dashboard (app.py, components.py)
-├── paper/                        acl202X.tex (ACL format) + acl.sty, sections/, references.bib
+├── paper/                        report_acm.tex (ACM, submitted), acl202X.tex (ACL), sections/, references.bib
 └── docs/                         project_proposal, weekly_progress, final_checklist, slides,
                                   project_report_final.pdf
 ```
@@ -160,18 +160,23 @@ See [experiments/README.md](experiments/README.md) and [docs/weekly_progress.md]
 
 ## Paper
 
-`paper/acl202X.tex` is the final 8-page paper in the **official ACL two-column format**
-(`acl.sty` and `acl_natbib.bst` are committed alongside it). It includes `sections/*.tex` and reads
-figures from `../figures/`, so when uploading to Overleaf upload `figures/` alongside `paper/`.
+`paper/report_acm.tex` is the final report in the **ACM proceedings template** (`acmart`, sigconf),
+as the course requires: 9 pages, with the sections the course asks for (Problem Description,
+Background with 22 reviewed conference papers, Dataset, Methodology, Result Analysis, Conclusion and
+Discussion, Future Directions), followed by Limitations and Ethical Considerations. It includes
+`sections/*.tex` and reads figures from `../figures/`.
 
 ```bash
 cd paper
-pdflatex acl202X && bibtex acl202X && pdflatex acl202X && pdflatex acl202X
+pdflatex report_acm && bibtex report_acm && pdflatex report_acm && pdflatex report_acm
 ```
 
-A compiled copy is at [docs/project_report_final.pdf](docs/project_report_final.pdf): 8 pages of
-content (Limitations, Ethical Considerations and References follow, and are excluded from the ACL
-page limit, as the template intends).
+A compiled copy is at [docs/project_report_final.pdf](docs/project_report_final.pdf). For Overleaf,
+upload [docs/overleaf_report_acm.zip](docs/overleaf_report_acm.zip) as a new project (it keeps the
+`paper/` and `figures/` layout) and set `paper/report_acm.tex` as the main document.
+
+`paper/acl202X.tex` builds the same sections in the official ACL two-column format (`acl.sty` and
+`acl_natbib.bst` are committed alongside it); at ACL's larger type it runs to 12 pages.
 
 `paper/project_report.tex` is the earlier single-file Update-1 report, kept for reference.
 

@@ -1,4 +1,4 @@
-\section{Discussion: The Paradox of Authorial Identity}
+\section{Conclusion and Discussion}
 \label{sec:discussion}
 
 \begin{figure*}[t]
@@ -10,49 +10,60 @@ the paraphraser's own identity taking its place. Everything in A falls; everythi
 \label{fig:synthesis}
 \end{figure*}
 
-Figure~\ref{fig:synthesis} collects the audit. Three conclusions follow, and together they answer
-the question the project was built around: \emph{if every linguistic marker is replaced by an AI
-but the meaning remains, who is the author?}
+We audited iterative LLM paraphrasing by placing ten feature families, named-entity survival,
+authorship attribution and paraphraser identification on a single retention scale across 16{,}386
+document chains. Figure~\ref{fig:synthesis} collects the audit. Four takeaways follow, each with
+what it tells the field.
 
-\paragraph{The hull survives; the planks do not.}
+\paragraph{Takeaway 1: the hull survives; the planks do not.}
 Meaning is the most retained property for every LLM paraphraser (0.86 at T3 for ChatGPT), while
-all ten style families fall to an unrelated author's level. Between those extremes sit named
-entities (0.61), which behave like content but decay gradually, where style collapses at once. The
-ship keeps its cargo; it does not keep its planks, and it is the planks that encode authorship.
+all nine style families fall to near an unrelated author's level ($\le$0.34); in 61 of 63 tests
+at T1 they move significantly further than meaning. Syntax is no safer than vocabulary (skeleton 0.14 vs.\ skin
+0.15), and named entities sit in between (0.61), eroding steadily where style collapses at once.
+\emph{For the field:} a high BERTScore or SBERT score certifies that the content survived, not
+that the text is still the author's. Stylometry that relies on syntax because ``grammar is stable''
+is as fragile as lexical stylometry, which matches the view of a meaning-preserving paraphrase as a
+style-removal operation \citep{krishna2020reformulating}.
 
-\paragraph{Replacement is the right metaphor, not erasure.}
-This is the finding we did not expect. Four independent observations agree that the author's style
-is overwritten by the paraphraser's own rather than simply removed. \textbf{Direction:} several
-features pass \emph{through} the unrelated-author point ($R<0$) --- ChatGPT does not neutralise the
-reading grade, it raises it to its own (\S\ref{sec:rq1}). \textbf{Concentration:} misattributions
-do not scatter; 64\% of non-OpenAI texts land on OpenAI after three ChatGPT rounds
-(\S\ref{sec:replacement}). \textbf{Confidence:} given the option to abstain the model does not
-take it --- rejection stays at 10\%, as on un-paraphrased text, and the OpenAI share \emph{rises}; this is
-positive evidence for a new author, not an absence of evidence for the old one. \textbf{Self-paraphrase:} OpenAI-written text becomes \emph{more} attributable
-under ChatGPT paraphrasing ($0.86\!\to\!0.94$) while every other author collapses --- the decisive
-control, since an erasure process cannot make one particular author easier to recognise. RQ3 closes the loop from the other side: the replacement
-wood has a visible grain, identifiable in 57\% of texts, 53\% in a domain never seen in training,
-and strengthening with each round (53\%$\to$61\%) exactly as the author's own fades.
+\paragraph{Takeaway 2: one pass is the threat model.}
+Attribution loses 78\% of its above-chance signal after a single ChatGPT pass ($A_{\mathrm{T1}} =
+0.22$), 75--90\% of the three-round loss happens at T1, and the point of no return is the
+\emph{first} paraphrase for ChatGPT and DIPPER. \emph{For the field:} robustness benchmarks
+already include paraphrase attacks \citep{dugan2024raid, macko2024obfuscation}; our chains show
+that a single round is enough, so single-pass robustness should be the headline number, and
+defences that assume damage accumulates over rounds are mis-specified.
 
-\paragraph{Two failure modes, not one.}
-ChatGPT produces \emph{confident misattribution} --- the text acquires a new, coherent style, so a
-classifier answers fluently and wrongly, and a reject option does not save it. DIPPER produces
-\emph{genuine erasure} --- its rejection rate doubles and a classifier can at least signal that it
-does not know. A detector tuned to notice low confidence catches the second and is silently
-defeated by the first.
+\paragraph{Takeaway 3: authorship is transferred, not erased.}
+Four independent observations agree that the author's style is overwritten by the paraphraser's
+own. \textbf{Direction:} several features pass \emph{through} the unrelated-author point ($R<0$)
+--- ChatGPT does not neutralise the reading grade, it raises it to its own (\S\ref{sec:rq1}).
+\textbf{Concentration:} 64\% of non-OpenAI texts land on OpenAI after three ChatGPT rounds
+(\S\ref{sec:replacement}). \textbf{Confidence:} given the option to abstain, the model does not
+take it; rejection stays at 9--10\%, as on un-paraphrased text, and the OpenAI share \emph{rises}.
+\textbf{Self-paraphrase:} OpenAI-written text becomes \emph{more} attributable under ChatGPT
+paraphrasing ($0.86\!\to\!0.94$) while every other author collapses, which an erasure process
+cannot do. RQ3 closes the loop from the other side: the paraphraser is identifiable in 57\% of
+texts (chance 17\%), 53\% in a domain never seen in training, and more so with every round
+(53\%$\to$61\%). The two paraphrasers also fail differently: ChatGPT produces \emph{confident
+misattribution}, DIPPER \emph{genuine erasure} (its rejection rate doubles, 0.09$\to$0.20).
+\emph{For the field:} paraphraser identification is a forensic layer that needs neither API logs
+\citep{krishna2023paraphrasing} nor a cooperative generator \citep{kirchenbauer2023watermark}, and
+gets \emph{easier} the more an attacker paraphrases. Generator attribution
+\citep{uchendu2020authorship, uchendu2021turingbench} should treat the rewriting model as a second
+author, and a detector that only watches for low confidence catches DIPPER-style erasure but is
+silently defeated by ChatGPT-style replacement.
+
+\paragraph{Takeaway 4: false accusation is the likelier harm.}
+The share of human-written texts still labelled Human falls from 0.63 to 0.41 after one ChatGPT
+pass and to 0.30 after one PaLM2 pass, while AI-written texts stay labelled AI (0.80--0.93), and
+human authors lose more attribution than the average LLM author under five of six paraphrasers.
+\emph{For the field:} \citet{wang2024m4} report detectors labelling unseen machine text as human;
+under paraphrasing we see the opposite and more damaging error. Evaluations should report the
+false-positive rate on human text that has been paraphrased, and detector output should not be
+treated as evidence of misconduct.
 
 \paragraph{So who is the author?}
-Our data support a specific answer rather than a shrug. Authorship, operationalised as a
-recoverable stylistic signal, \emph{transfers}: after a single ChatGPT pass, 78\% of the evidence
-identifying the original author is gone, and the strongest remaining stylistic signal in the
-document identifies \emph{the paraphraser}. The human contributes the semantic content --- which
-survives nearly intact and which no stylometric method we used can attribute --- while the machine
-contributes essentially all of the recoverable form. The ship has not become no one's ship; it has
-quietly changed owner, and the new owner has signed its work.
-
-\paragraph{Practical implications.}
-\textbf{(1) One pass is the threat model}: defences assuming degradation accumulates over rounds
-are mis-specified. \textbf{(2) False accusation is the likelier harm} than missed detection.
-\textbf{(3) Paraphraser identification is a viable forensic layer} --- it needs neither API logs
-\citep{krishna2023paraphrasing} nor a cooperative generator \citep{kirchenbauer2023watermark},
-and gets \emph{easier} the more the attacker paraphrases.
+Authorship, operationalised as a recoverable stylistic signal, \emph{transfers}. The human
+contributes the semantic content, which survives nearly intact and which no stylometric method we
+used can attribute, while the machine contributes essentially all of the recoverable form. A
+paraphrased document is therefore not an unsigned document; it is one signed by someone else.
