@@ -24,7 +24,9 @@ const content = (title, subtitle) => {
   footer(s, FOOT);
   return s;
 };
-const img = (s, path, x, y, w, aspect) => s.addImage({ path, x, y, w, h: w / aspect });
+const ALT = require("./alt_text.js");
+const img = (s, path, x, y, w, aspect) =>
+  s.addImage({ path, x, y, w, h: w / aspect, altText: ALT[require("path").basename(path)] || "Figure" });
 const banner = (s, text, y = 6.18, h = 0.62, color = COL.tint, ink = COL.navy) => {
   s.addShape("roundRect", { x: 0.56, y, w: 12.21, h, rectRadius: 0.06, fill: { color }, line: { color, width: 0 } });
   s.addText(text, { x: 0.82, y, w: 11.7, h, fontFace: FONT, fontSize: 14.5, bold: true, color: ink,
