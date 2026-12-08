@@ -1,0 +1,79 @@
+%%
+%% The Paradox of Authorial Identity -- final project report (Weeks 1-14)
+%% ACM proceedings template (acmart, sigconf), as required for the course submission.
+%% The same section files also build the ACL-format version, acl202X.tex.
+%%
+%% Build:  pdflatex report_acm && bibtex report_acm && pdflatex report_acm && pdflatex report_acm
+%%         (or:  tectonic report_acm.tex)
+%% Figures are read from ../figures/. On Overleaf, upload paper/ and figures/ side by side,
+%% or use docs/overleaf_report_acm.zip, which already has that layout.
+%%
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\graphicspath{{../figures/}{figures/}}
+\setlength{\emergencystretch}{3em}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{The Paradox of Authorial Identity: Measuring Style Decay and Semantic Retention Under
+Iterative LLM Paraphrasing}
+
+\author{Preethi Gajawada}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{gajawada.p@northeastern.edu}
+
+\author{Tanmayee Durga Bulusu}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{bulusu.t@northeastern.edu}
+
+\author{Madhu Babu Cherukuri}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{cherukuri.m@northeastern.edu}
+
+\author{Teja Papadasu}
+\affiliation{\institution{Northeastern University}\city{Boston}\state{MA}\country{USA}}
+\email{papadasu.v@northeastern.edu}
+
+\begin{abstract}
+A machine paraphrase keeps \emph{what} a text says while rewriting \emph{how} it says it. Applied
+repeatedly, this poses a Ship-of-Theseus question for authorship: once every linguistic plank has
+been replaced, whose text is it? On the Ship of Theseus corpus (seven domains, seven sources,
+seven paraphraser settings, three rounds) we place ten lexical, syntactic and semantic feature
+families on one retention scale and track them alongside authorship attribution over 16{,}386
+document chains. Style is replaced long before meaning, and almost all of it in a single pass: at
+T3 every style family sits near an unrelated author's level while 86\% of the meaning remains, and
+the syntactic skeleton goes as fast as the lexical skin. Attribution models trained on
+un-paraphrased text lose 78\% of their above-chance signal after one ChatGPT pass, placing the
+point of no return at the \emph{first} paraphrase. The lost identity is not scattered but
+replaced: 61\% of human texts are attributed to OpenAI after three ChatGPT rounds, the model
+remains as confident as on originals when given the option to abstain, text written \emph{by}
+OpenAI becomes \emph{more} attributable under ChatGPT paraphrasing ($0.86\!\to\!0.94$), and a
+classifier names the paraphraser from style alone in 57\% of texts (chance 17\%), transferring to
+unseen domains. Iterative paraphrasing does not dissolve authorship; it transfers it.
+\end{abstract}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/dataset}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/future}
+\input{sections/limitations}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

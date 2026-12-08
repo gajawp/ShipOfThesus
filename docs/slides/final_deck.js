@@ -341,7 +341,7 @@ const note = (s, t) => s.addNotes(t);
 {
   const s = content("Deliverables", "Everything is in the repository and reproducible end to end");
   const items = [
-    [COL.blue, "RESEARCH PAPER", "8 pages, official ACL two-column format. Compiles clean — no overfull boxes, no undefined references. Limitations and Ethical Considerations included.", "paper/acl202X.tex  ·  docs/project_report_final.pdf"],
+    [COL.blue, "RESEARCH PAPER", "9 pages in the ACM proceedings template, as the course requires. Background reviews 22 conference papers; four takeaways, future directions, limitations and ethics included.", "paper/report_acm.tex  ·  docs/project_report_final.pdf"],
     [COL.green, "CODE REPOSITORY", "One logged pipeline from raw CSVs to every figure. No placeholder modules. README runs it end to end.", "github.com/gajawp/ShipOfThesus"],
     [COL.gold, "IDENTITY TRAJECTORY", "t-SNE and PCA projections with the quantitative metrics computed in the full style space — centroid distances, dispersion, machine share, silhouette.", "figures/tsne_plots/identity_trajectory_metrics.csv"],
     [COL.red, "DECAY DASHBOARD", "Five-tab Streamlit app with the live style-drift comparison demonstrated today.", "streamlit_app/app.py"],
