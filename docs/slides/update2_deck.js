@@ -14,7 +14,9 @@ pres.author = "Team 5";
 const TEAM = "Preethi Gajawada  •  Tanmayee Durga Bulusu  •  Madhu Babu Cherukuri  •  Teja Papadasu";
 let n = 0;
 const content = (title, subtitle) => { const s = pres.addSlide(); s.background = { color: COL.white }; header(s, ++n, title, subtitle); return s; };
-const img = (s, path, x, y, w, aspect) => s.addImage({ path, x, y, w, h: w / aspect });
+const ALT = require("./alt_text.js");
+const img = (s, path, x, y, w, aspect) =>
+  s.addImage({ path, x, y, w, h: w / aspect, altText: ALT[require("path").basename(path)] || "Figure" });
 const banner = (s, text, y = 6.2, h = 0.62) => {
   s.addShape("roundRect", { x: 0.6, y, w: 12.15, h, rectRadius: 0.06, fill: { color: COL.tint }, line: { color: COL.tint, width: 0 } });
   s.addText(text, { x: 0.85, y, w: 11.7, h, fontFace: FONT, fontSize: 15, bold: true, color: COL.navy, margin: 0, valign: "middle", isTextBox: true });

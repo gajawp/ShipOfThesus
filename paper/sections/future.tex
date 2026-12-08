@@ -1,0 +1,19 @@
+\section{Future Directions}
+\label{sec:future}
+
+\paragraph{Neural and LLM attributors under iterative paraphrasing.}
+Our attribution models are feature-based. The next test is whether learned author
+representations \citep{riverasoto2021learning}, a fine-tuned transformer, or zero-shot LLM
+attribution \citep{huang2024authorship} survive the first paraphrase better, using the same
+chains and the same retention scale, so the comparison is like for like.
+
+\paragraph{Open-world, multilingual paraphraser identification.}
+RQ3 names one of six known paraphrasers in English. A deployable forensic layer must also
+recognise an \emph{unseen} paraphraser and abstain on un-paraphrased text, and must work beyond
+English, where obfuscation already evades detectors in every language tested
+\citep{macko2023multitude, macko2024obfuscation}.
+
+\paragraph{Content-level provenance.}
+Fuzzy or embedding-based entity matching would turn our lower-bound entity audit into a measure
+of which facts were dropped or reworded. Combined with the paraphraser fingerprint, a forensic
+report could state both \emph{who} rewrote a document and \emph{what} content it lost.
