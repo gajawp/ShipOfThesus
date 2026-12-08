@@ -19,7 +19,8 @@ what it tells the field.
 Meaning is the most retained property for every LLM paraphraser (0.86 at T3 for ChatGPT), while
 all nine style families fall to near an unrelated author's level ($\le$0.34); in 61 of 63 tests
 at T1 they move significantly further than meaning. Syntax is no safer than vocabulary (skeleton 0.14 vs.\ skin
-0.15), and named entities sit in between (0.61), eroding steadily where style collapses at once.
+0.15), and named entities sit in between (0.61): they go on the same schedule as style --- most
+of the loss in the first pass --- but nothing like as far.
 \emph{For the field:} a high BERTScore or SBERT score certifies that the content survived, not
 that the text is still the author's. Stylometry that relies on syntax because ``grammar is stable''
 is as fragile as lexical stylometry, which matches the view of a meaning-preserving paraphrase as a

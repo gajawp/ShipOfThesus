@@ -135,8 +135,9 @@ See [data/processed/README.md](data/processed/README.md).
 **RQ1 — style vs. content.** Style is replaced long before meaning, and almost all of it in one
 pass. At T3 every style family sits near an unrelated author's level while 86% of the meaning
 remains; 82–92% of each family's three-round loss happens at T1; and the syntactic skeleton goes as
-fast as the lexical skin (ChatGPT 0.14 vs. 0.15). Named entities decay too, but *gradually*
-(0.66 → 0.64 → 0.61 for ChatGPT), so content erodes where style collapses.
+fast as the lexical skin (ChatGPT 0.14 vs. 0.15). Named entities decay on the same schedule
+(0.66 → 0.63 → 0.61 for ChatGPT, 87% of the loss at T1) but nothing like as far, settling at 0.61
+where every style family falls to 0.34 or below.
 
 **RQ2 — the point of no return.** Attribution models trained on un-paraphrased text (macro-F1 0.73
 on originals, chance 0.14) keep only 22% of their above-chance signal after one ChatGPT pass, so

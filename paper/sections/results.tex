@@ -71,8 +71,8 @@ of RQ3.
 \midrule
 Pegasus (slight) & 0.90 & 0.82 & 0.76 \\
 DIPPER (low)     & 0.67 & 0.59 & 0.55 \\
-ChatGPT          & 0.66 & 0.64 & 0.61 \\
-PaLM2            & 0.65 & 0.61 & 0.59 \\
+ChatGPT          & 0.66 & 0.63 & 0.61 \\
+PaLM2            & 0.65 & 0.61 & 0.58 \\
 Pegasus (full)   & 0.58 & 0.49 & 0.44 \\
 DIPPER           & 0.43 & 0.32 & 0.26 \\
 \bottomrule
@@ -82,12 +82,14 @@ present (700 Human documents; 634 contain at least one entity).}
 \label{tab:entities}
 \end{table}
 
-\textbf{Content planks decay too --- but gradually.} Exact-match entities tell a different story
-from style (Table~\ref{tab:entities}). One ChatGPT pass drops a third of the original's named
-entities (recall 0.66), and 76\% of those present at T1 come from T0. Crucially the curve is
-\emph{linear}, not front-loaded: ChatGPT loses 0.66$\to$0.64$\to$0.61, so only 45\% of the
-three-round entity loss occurs at T1, against 82--92\% for style. Style collapses at once; content
-erodes steadily. Wider rewriting costs far more recall than precision (Pegasus-full vs.\ slight,
+\textbf{Content planks decay too --- but nowhere near as far.} Exact-match entities tell a
+different story from style (Table~\ref{tab:entities}). One ChatGPT pass drops a third of the
+original's named entities (recall 0.66), and 76\% of those present at T1 come from T0. The
+\emph{timing} is the same as for style --- ChatGPT loses 0.66$\to$0.63$\to$0.61, so 87\% of the
+three-round entity loss lands at T1, inside the 82--92\% range for style families --- but the
+\emph{level} is not: entities settle at 0.61 where every ChatGPT style family falls to 0.34 or
+below. Content and style are overwritten on the same schedule; only style is overwritten almost
+completely. Wider rewriting costs far more recall than precision (Pegasus-full vs.\ slight,
 0.58 vs.\ 0.90 recall but 0.86 vs.\ 0.97 precision), so broader paraphrasing mainly \emph{drops}
 specifics rather than inventing them.
 
@@ -226,13 +228,13 @@ Science (SciGen) & 0.454 & 0.471 \\
 \bottomrule
 \end{tabular}
 \caption{RQ3 cross-domain transfer: trained on six domains, tested on the seventh. Chance 0.167;
-the within-domain result is 0.575.}
+within-domain the same two models reach 0.566 and 0.575 respectively.}
 \label{tab:crossdomain}
 \end{table}
 
 \textbf{It is a paraphraser cue, not a domain cue.} Under leave-one-domain-out
-(Table~\ref{tab:crossdomain}) accuracy on an unseen domain averages 53.1\%, only 4.4 points below
-the within-domain 57.5\% and over three times chance, in all seven domains (45--59\%). It is
+(Table~\ref{tab:crossdomain}) logistic-regression accuracy on an unseen domain averages 53.1\%,
+only 3.5 points below the same model's within-domain 56.6\% and over three times chance, in all seven domains (45--59\%). It is
 weakest on scientific text, whose technical vocabulary constrains how much any paraphraser can
 rewrite. The signature is portable across subject matter.
 

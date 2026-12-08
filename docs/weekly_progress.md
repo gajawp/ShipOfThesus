@@ -84,8 +84,8 @@
   Feature ablation: length alone 20%, lexical diversity 31%, syntax 50%, lexical + function words
   53%, all style 57.5%.
 - **Cross-domain transfer** (`paraphraser_id_cross_domain.py`, new): leave-one-domain-out gives
-  53.1% on a domain never seen in training, only 4.4 points below the within-domain result and
-  over three times chance, in all seven domains (science hardest at 45–47%). The fingerprint is a
+  53.1% on a domain never seen in training, only 3.5 points below the same model's within-domain
+  56.6% and over three times chance, in all seven domains (science hardest at 45–47%). The fingerprint is a
   paraphraser cue, not a domain cue.
 - **Per-source decay and self-paraphrase** (`source_analysis.py`, new): under ChatGPT
   paraphrasing, recall on OpenAI-written text *rises* 0.86 → 0.94 (retention 1.12) while every
@@ -99,8 +99,9 @@
   behaves oppositely (rejection 0.09 → 0.20): two distinct failure modes — confident
   misattribution vs. genuine erasure.
 - **Entity survival across the chain** (`src/features/entity_features.py`, new): extends the
-  single-pass audit to T1–T3. ChatGPT keeps 0.66 → 0.64 → 0.61 of the original entities, a
-  *linear* decay (only 45% of the loss at T1) against 82–92% front-loading for style.
+  single-pass audit to T1–T3. ChatGPT keeps 0.66 → 0.63 → 0.61 of the original entities. The
+  decay is front-loaded just as style is (87% of the loss at T1, against 82–92% for style); what
+  differs is the level reached, not the timing.
 
 ## Weeks 13–14: Synthesis, dashboard and final paper
 - **Synthesis figure** (`src/visualization/synthesis.py`, new): the whole audit on one axis —

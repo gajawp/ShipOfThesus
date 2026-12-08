@@ -142,17 +142,18 @@ const note = (s, t) => s.addNotes(t);
     ["Paraphraser", "Lexical (skin)", "Syntactic (skeleton)", "Which survives better?"],
     ["ChatGPT", "0.147", "0.135", "Skeleton goes slightly faster"],
     ["PaLM2", "0.326", "0.303", "Skeleton goes slightly faster"],
-    ["Pegasus (full)", "0.224", "−0.532", "Skeleton destroyed — sentences split"],
+    ["Pegasus (full)", "0.224", "−0.532", "Skeleton destroyed — split"],
     ["Pegasus (slight)", "0.613", "0.373", "Skeleton goes faster"],
     ["DIPPER", "0.082", "0.186", "Skeleton more stable"],
-    ["WordNet (rule-based)", "0.590", "0.627", "Skeleton more stable — by construction"],
-  ], { x: 0.56, y: 1.42, w: 7.9, colW: [2.1, 1.6, 1.95, 2.25], fontSize: 11, rowH: 0.42 });
+    ["DIPPER (low)", "0.373", "0.472", "Skeleton more stable"],
+    ["WordNet (rule-based)", "0.590", "0.627", "More stable, by construction"],
+  ], { x: 0.56, y: 1.42, w: 7.9, colW: [2.0, 1.45, 1.8, 2.65], fontSize: 11, rowH: 0.36 });
 
   card(s, { x: 8.72, y: 1.42, w: 4.05, h: 2.1, color: COL.red, label: "THE ANSWER",
     title: "No — generally not", titleSize: 16,
-    body: "For 5 of 8 settings the syntactic skeleton decays as fast as, or faster than, the lexical skin. The intuition that grammar is the durable part does not hold.", bodySize: 11.5 });
+    body: "For 4 of the 7 settings we analyse, the syntactic skeleton decays as fast as, or faster than, the lexical skin. The intuition that grammar is the durable part does not hold.", bodySize: 11.5 });
   card(s, { x: 8.72, y: 3.68, w: 4.05, h: 2.36, color: COL.gold, label: "THE EXCEPTIONS EXPLAIN IT",
-    body: "DIPPER rewrites vocabulary hard while keeping structure. WordNet swaps words only, so structure is untouched by design.\n\nPegasus-full is the opposite extreme: it splits sentences (18.3 → 12.7 words), so structure overshoots an unrelated document entirely.", bodySize: 11.5 });
+    body: "Both DIPPER settings rewrite vocabulary hard while keeping structure. WordNet swaps words only, so structure is untouched by design.\n\nPegasus-full is the opposite extreme: it splits sentences (18.3 → 12.7 words), so structure overshoots an unrelated document entirely.", bodySize: 11.5 });
   card(s, { x: 0.56, y: 4.52, w: 7.9, h: 1.44, color: COL.blue, label: "AND WHICH PLANK GOES FIRST IS PARAPHRASER-SPECIFIC",
     body: "ChatGPT formalises \u2014 readability goes first (reading grade 9.8 \u2192 12.4, word length 4.68 \u2192 5.21), both pushed past an unrelated document.\nDIPPER simplifies \u2014 it moves the other way, swapping proper nouns (\u221232%) for determiners (+27%).\nPegasus-full restructures \u2014 tree depth goes first as it splits sentences.",
     bodySize: 11.5 });
@@ -162,22 +163,22 @@ const note = (s, t) => s.addNotes(t);
 
 // ── 6. Entities ──────────────────────────────────────────────────
 {
-  const s = content("Content planks decay too — but on a different clock", "Exact-match named entities are a stricter content test than SBERT");
+  const s = content("Content planks decay too — but nowhere near as far", "Exact-match named entities are a stricter content test than SBERT");
   stat(s, { x: 0.56, y: 1.42, w: 3.0, h: 1.95, color: COL.green, value: "0.66", caption: "of ChatGPT's T0 entities survive one pass (recall)" });
-  stat(s, { x: 3.78, y: 1.42, w: 3.0, h: 1.95, color: COL.blue, value: "0.61", caption: "still survive after three rounds — a slow, linear slide" });
-  stat(s, { x: 7.0, y: 1.42, w: 3.0, h: 1.95, color: COL.red, value: "45%", caption: "of the entity loss is at T1, vs. 82–92% for style" });
+  stat(s, { x: 3.78, y: 1.42, w: 3.0, h: 1.95, color: COL.blue, value: "0.61", caption: "still survive after three rounds — where style keeps ≤ 0.34" });
+  stat(s, { x: 7.0, y: 1.42, w: 3.0, h: 1.95, color: COL.red, value: "87%", caption: "of the entity loss is at T1 — same timing as style (82–92%)" });
   stat(s, { x: 10.22, y: 1.42, w: 2.55, h: 1.95, color: COL.gold, value: "0.90", caption: "Pegasus-slight recall — light edits keep specifics" });
 
   table(s, [
     ["Entity recall vs. T0", "T1", "T2", "T3", "Reading"],
     ["Pegasus (slight)", "0.90", "0.82", "0.76", "Rewrites 25% of sentences — facts largely intact"],
-    ["ChatGPT", "0.66", "0.64", "0.61", "Drops a third immediately, then erodes slowly"],
+    ["ChatGPT", "0.66", "0.63", "0.61", "Drops a third at once, then holds"],
     ["Pegasus (full)", "0.58", "0.49", "0.44", "Wider rewriting drops far more specifics"],
     ["DIPPER", "0.43", "0.32", "0.26", "Aggressive diversity costs the most content"],
   ], { x: 0.56, y: 3.6, w: 12.21, colW: [2.6, 0.95, 0.95, 0.95, 6.76], fontSize: 11.5, rowH: 0.44 });
 
-  banner(s, "Style collapses at once; content erodes steadily. Wider rewriting costs recall (0.90 → 0.58) far more than precision (0.97 → 0.86) — it DROPS specifics rather than inventing them.");
-  note(s, "SBERT is soft: swap 1991 for the early nineties and it still scores well. Entities are the strict test. The key contrast is the shape of the curve, not the level - style is front-loaded, content is linear. That is evidence that two different mechanisms are at work, and it is why the ship keeps its cargo.");
+  banner(s, "Style and content are overwritten on the same schedule — only style is overwritten almost completely. Wider rewriting costs recall (0.90 → 0.58) far more than precision (0.97 → 0.86): it DROPS specifics rather than inventing them.");
+  note(s, "SBERT is soft: swap 1991 for the early nineties and it still scores well. Entities are the strict test. Note the contrast is the level, not the shape - both are front-loaded, so one pass does the damage either way. But style ends near an unrelated author while 61 percent of the specifics are still there. That is why the ship keeps its cargo.");
 }
 
 // ── 7. RQ2 ───────────────────────────────────────────────────────
@@ -236,7 +237,7 @@ const note = (s, t) => s.addNotes(t);
   card(s, { x: 9.21, y: 3.22, w: 3.56, h: 1.46, color: COL.red, label: "IT GETS STRONGER",
     body: "T1 53% → T2 59% → T3 61%. Every pass deposits more of the paraphraser's own style.", bodySize: 10.5 });
   card(s, { x: 5.5, y: 4.84, w: 7.27, h: 1.2, color: COL.green, label: "NOT A DOMAIN CUE",
-    body: "Leave-one-domain-out: 53.1% on an unseen domain, only 4.4 points below the within-domain result, in all seven domains (45–59%). Stable across ten document-level splits (s.d. 0.6).", bodySize: 11 });
+    body: "Leave-one-domain-out: logistic regression scores 53.1% on an unseen domain, only 3.5 points below its own within-domain 56.6%, in all seven domains (45–59%). Stable across ten document-level splits (s.d. 0.6).", bodySize: 11 });
   banner(s, "Splits are by DOCUMENT, so all 18 texts of one document stay on one side — the classifier recognises a paraphraser, never a document.");
   note(s, "ChatGPT is recognised best at 0.83 recall. The confusions are almost entirely between settings of the same model - DIPPER vs DIPPER-low - which is why the family-level number jumps to 70 percent. Cross-domain was the referee question we expected, so we ran it: the fingerprint survives a domain the model has never seen. And it strengthens with each round, which is the mirror image of the author's signal fading.");
 }
