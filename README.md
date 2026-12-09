@@ -111,6 +111,125 @@ checks that train and paraphrased files share no documents. Output: 16,386 chain
 training texts; the baseline analyses a fixed sample of 100 Human documents per domain.
 See [data/processed/README.md](data/processed/README.md).
 
+## Concepts and notation
+
+Everything below is used in the Results section, the paper and the dashboard. Definitions here
+match the code; the file that implements each one is named alongside it.
+
+### The corpus, and how a document moves through it
+
+| Term | Definition |
+|---|---|
+| **Chain** | One document followed through three rounds of the *same* paraphraser: T0 → T1 → T2 → T3. Identified by a key such as `xsum-3981`. The corpus holds 16,386 chains. |
+| **Generation (T0–T3)** | T0 is the original text; T*k* is the text after *k* successive paraphrases. Each round rewrites the **previous round's output**, not the original, so T3 has been through three rewrites and may have drifted a long way from T0. |
+| **Source** | Who wrote T0: `Human` or one of six model families (`OpenAI`, `LLAMA`, `PaLM`, `Tsinghua`, `BigScience`, `Eleuther-AI`). This is a *provenance* label — one bucket for all human writers — not an individual author's identity. |
+| **Paraphraser** | The system doing the rewriting: ChatGPT, PaLM2, DIPPER (default / low / high diversity), Pegasus (full / slight), plus a WordNet synonym-swap baseline. A *setting* is one configuration of one model, so DIPPER and DIPPER (low) are two settings of one model. |
+| **Domain** | The genre a document comes from: `xsum` news, `yelp` reviews, `cmv` opinion, `eli5` QA, `sci_gen` science, `tldr` summaries, `wp` stories. |
+| **Degenerate** | `dipper(high)` returns text largely unrelated to its input (only 4% of named entities survive). It is a property of the released corpus, not of our pipeline; we exclude it from the analysis and say so wherever a count would otherwise include it. |
+
+### The one scale: retention
+
+Style, meaning, entities and authorship are measured in completely different units — a Jaccard
+overlap, a cosine, an F1. To compare them, each is divided by what that same measure gives for a
+document the author never wrote. That turns every measure into the same 0-to-1 scale.
+
+```
+normalised distance   nd = d(Tk, T0) / d(unrelated T0 from the same domain, T0)
+retention             R  = 1 − mean(nd)          averaged over 5 random unrelated partners
+```
+
+| Value | Reading |
+|---|---|
+| **R = 1** | Unchanged — the paraphrase is identical to the original on this feature. |
+| **R = 0** | As different from the original as a text **by another author in the same domain**. The feature carries no trace of the original. |
+| **R < 0** | Pushed *past* that point: further from the original than an unrelated document is. The feature has not merely been lost, it has been driven somewhere else. This is the observation the replacement argument rests on. |
+
+Implemented in [src/run_rq1.py](src/run_rq1.py); the unrelated-partner normalisation is what makes
+"style decays faster than meaning" a statement about *rates* rather than about incommensurable units.
+
+### Feature families
+
+Style is not one thing, so it is measured in ten families — nine of style plus meaning — each with
+the distance appropriate to its data type ([src/features/profiles.py](src/features/profiles.py)).
+
+| Family | What it captures | Compared with |
+|---|---|---|
+| **Word choice** | Which content words appear at all | Jaccard on word types |
+| **Function words** | Rate profile over a fixed function-word list — the classic authorship signal | Jensen–Shannon |
+| **Punctuation** | The mix of punctuation marks | Jensen–Shannon |
+| **Lexical richness** | MATTR (moving-average type–token ratio), average word length | z-scored distance |
+| **Sentence shape** | Mean and standard deviation of sentence length | z-scored distance |
+| **POS profile** | Part-of-speech mix | Jensen–Shannon |
+| **Dependency labels** | Mix of syntactic relations | Jensen–Shannon |
+| **Tree depth** | Mean/max dependency-tree depth, mean dependency distance | z-scored distance |
+| **Readability** | Flesch–Kincaid grade level | z-scored distance |
+| **Meaning (SBERT)** | Sentence-embedding similarity — what the text *says* | Cosine |
+
+Three groupings are used throughout:
+
+- **Lexical skin** — Word choice, Function words, Punctuation, Lexical richness. The surface wording.
+- **Syntactic skeleton** — Sentence shape, POS profile, Dependency labels, Tree depth, Readability. The structure underneath. The intuition we test (and reject) is that the skeleton should be more durable than the skin.
+- **Style** — all nine non-meaning families. *Meaning* is always reported separately, because the whole question is whether it behaves differently.
+
+### Timing: how front-loaded is the loss?
+
+```
+share of loss at T1 = (1 − R(T1)) / (1 − R(T3))
+```
+
+The fraction of the whole three-round loss that has already happened after **one** paraphrase. 100%
+means the first pass did all the damage and rounds two and three changed nothing. Across style
+families this runs 82–92% for ChatGPT, which is why the point of no return turns out to be T1 rather
+than T3.
+
+### Attribution
+
+| Term | Definition |
+|---|---|
+| **Attribution model** | Character 2–4-gram TF-IDF with logistic regression, plus a stylometric-feature variant. Trained **only** on un-paraphrased train files, which share no document key with any chain ([src/attribution/train_classifier.py](src/attribution/train_classifier.py)). |
+| **Task** | `source7` — 7-way, who wrote T0 (chance 1/7 = 0.14). `human_vs_ai` — the binary detector question. |
+| **macro-F1** | F1 averaged equally across classes, so a large class cannot carry the score. |
+| **Attribution retention A** | `A = (F1_Tk − chance) / (F1_T0 − chance)`. Deliberately the same reading as R: **1 = as attributable as the original, 0 = indistinguishable from chance.** |
+| **Point of no return** | The first generation where `A < 0.5` — the round at which more than half of the above-chance signal is gone. The 0.5 is a choice, so the full curve is reported alongside it. |
+
+### Erasure or replacement — the distinction the whole paper turns on
+
+A falling attribution curve is consistent with two different things, and they have opposite
+consequences for anyone building a detector.
+
+- **Erasure** — the author's signal is destroyed and nothing coherent takes its place. The text becomes unattributable, and a model that can say so will say so.
+- **Replacement (overwriting)** — the author's signal is replaced by the paraphraser's own style. The text is not unattributable; it is confidently attributed to **someone else**.
+
+Three constructs separate them:
+
+| Term | Definition |
+|---|---|
+| **Open-set attribution / reject option** | The classifier may answer "unknown" when its confidence falls below a threshold. Rising rejection indicates erasure; *flat* rejection with a shifted prediction indicates replacement ([src/attribution/open_set.py](src/attribution/open_set.py)). |
+| **Self-paraphrase control** | Paraphrasing text that the paraphraser's own model family wrote. If attribution of that text *improves* while every other author's collapses, the process must be adding style rather than removing it — an erasure process cannot make one particular author easier to recognise. |
+| **Attraction** | The share of texts attributed to the paraphraser's own model after rewriting, against the same share on the originals. |
+
+### The paraphraser's fingerprint (RQ3)
+
+| Term | Definition |
+|---|---|
+| **Fingerprint** | Whether the *paraphraser* can be named from style features alone — 6 classes, chance 1/6 ≈ 17%. The mirror image of RQ2: as the author becomes unrecognisable, the rewriter becomes recognisable. |
+| **Leave-one-domain-out** | Train on six domains, test on the seventh. Accuracy that survives this cannot be coming from topic or vocabulary peculiar to a genre ([src/attribution/paraphraser_id_cross_domain.py](src/attribution/paraphraser_id_cross_domain.py)). |
+| **Document-level split** | All 18 texts of one document (6 paraphrasers × 3 generations) stay on the same side of a train/test split, so the classifier can never recognise a *document* it has already seen. |
+
+### Named entities
+
+Entity retention asks the strict version of "is the content still there". SBERT is forgiving — swap
+*1991* for *the early nineties* and the cosine barely moves — whereas an entity either survives
+verbatim or it does not.
+
+- **Recall** — the share of T0's named entities still present at T*k*. The headline content measure.
+- **Precision** — the share of T*k*'s entities that were in T0, i.e. how much the paraphraser invented.
+- **Jaccard** — overlap of the two entity sets.
+
+Matching is **exact**, so a reworded entity (*24 july 1991* vs. *july 24, 1991*) counts as lost and
+every figure is a lower bound on content survival ([src/features/entity_features.py](src/features/entity_features.py)).
+
+
 ## Results
 
 | Path | Contents |
