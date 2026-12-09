@@ -104,9 +104,13 @@ machine with no Hugging Face cache has to download the SBERT weights.
 **The demo in three moves, 1:45:**
 1. Invite someone to pick a domain and a paraphraser, then press **🎲 Roll a random document** —
    say out loud that rolling means you did not choose a document that flatters the result.
-2. Show the red/green word diff: almost every word replaced, meaning barely moved.
+2. Show the red/green word diff: most of the wording replaced, meaning barely moved. (On the
+   slide-11 document only 31% of word types survive — not "almost every word".)
 3. Press **Measure the feature families** and read the chart: meaning near 0.9, every style family
-   at or below zero.
+   far below it, often a few past zero (further than an unrelated document). On the slide-11
+   document, xsum-3981: meaning 0.91, style families 0.44 or below, readability −1.6. Do not promise
+   that every family goes below zero — corpus-wide, most ChatGPT style families sit near 0.2
+   (slide 4).
 
 **If anything misbehaves, stop immediately and use the screenshots already on slide 11.** They show
 exactly these three moves. Do not debug in front of the panel — you lose the 5-point conclusion to

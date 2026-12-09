@@ -183,7 +183,7 @@ with tab1:
                        key="diff_gen")
     with left:
         st.markdown(f"**T0 — the original.** Red = words this document lost by {compare}.")
-        st.markdown(diff_html(texts[compare], texts["T0"], mode="reference"),
+        st.markdown(diff_html(texts["T0"], texts[compare], mode="reference"),
                     unsafe_allow_html=True)
     with right:
         st.markdown(f"**{compare} — after "
@@ -215,8 +215,10 @@ with tab1:
         st.info("The spaCy parser is not available, so the feature families are not computed "
                 "here. Install it with `python -m spacy download en_core_web_sm`.")
     elif st.button("Measure the feature families for this document", type="primary"):
-        partners = (complete.drop(index=idx)["T0"].sample(5, random_state=0).tolist()
-                    if len(complete) > 5 else complete.drop(index=idx)["T0"].tolist())
+        # idx indexes the length-filtered pool, not `complete`, so exclude this document by key.
+        others = complete[complete["key"] != row["key"]]["T0"]
+        partners = (others.sample(5, random_state=0).tolist() if len(others) > 5
+                    else others.tolist())
         fam = family_retention(texts, partners)
         order = (fam[fam.generation == "T3"].sort_values("retention").family.tolist()
                  if "T3" in set(fam.generation) else sorted(fam.family.unique()))

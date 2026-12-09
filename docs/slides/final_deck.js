@@ -233,11 +233,11 @@ const note = (s, t) => s.addNotes(t);
   stat(s, { x: 10.47, y: 1.42, w: 2.3, h: 1.6, color: COL.gold, value: "53.1%", caption: "on a domain never seen in training", valueSize: 24 });
 
   card(s, { x: 5.5, y: 3.22, w: 3.56, h: 1.46, color: COL.steel, label: "WHERE THE SIGNAL LIVES",
-    body: "Length alone 20% · lexical diversity 31% · syntax 50% · + function words 53% · all style 57.5%. Distributed, not one statistic.", bodySize: 10.5 });
+    body: "Length alone 20% · lexical diversity 31% · syntax 50% · lexical + function words 53% · all style 57.5%. Distributed, not one statistic.", bodySize: 10.5 });
   card(s, { x: 9.21, y: 3.22, w: 3.56, h: 1.46, color: COL.red, label: "IT GETS STRONGER",
     body: "T1 53% → T2 59% → T3 61%. Every pass deposits more of the paraphraser's own style.", bodySize: 10.5 });
   card(s, { x: 5.5, y: 4.84, w: 7.27, h: 1.2, color: COL.green, label: "NOT A DOMAIN CUE",
-    body: "Leave-one-domain-out: logistic regression scores 53.1% on an unseen domain, only 3.5 points below its own within-domain 56.6%, in all seven domains (45–59%). Stable across ten document-level splits (s.d. 0.6).", bodySize: 11 });
+    body: "Leave-one-domain-out: logistic regression scores 53.1% on an unseen domain, only 3.5 points below its own within-domain 56.6%, in all seven domains (45–59%). Within-domain accuracy is stable across ten document-level splits (s.d. ≤ 0.8).", bodySize: 11 });
   banner(s, "Splits are by DOCUMENT, so all 18 texts of one document stay on one side — the classifier recognises a paraphraser, never a document.");
   note(s, "ChatGPT is recognised best at 0.83 recall. The confusions are almost entirely between settings of the same model - DIPPER vs DIPPER-low - which is why the family-level number jumps to 70 percent. Cross-domain was the referee question we expected, so we ran it: the fingerprint survives a domain the model has never seen. And it strengthens with each round, which is the mirror image of the author's signal fading.");
 }
@@ -265,12 +265,12 @@ const note = (s, t) => s.addNotes(t);
     { x: 1.92, y: 4.34, w: 6.5, h: 0.5, fontFace: FONT, fontSize: 9.5, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
 
   img(s, SHOT("dash_families.png"), 8.72, 1.44, 4.05, 1.368);
-  s.addText("The same document on the RQ1 retention scale: meaning 0.93, every style family at or below zero, readability \u22121.6.",
+  s.addText("The same document on the RQ1 retention scale: meaning 0.91, every style family 0.44 or below, three past an unrelated document (readability \u22121.6).",
     { x: 8.72, y: 4.46, w: 4.05, h: 0.6, fontFace: FONT, fontSize: 9.5, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
 
   const steps = [
     ["1", "Pick a document", "or roll one at random"],
-    ["2", "Read the diff", "almost every word is new"],
+    ["2", "Read the diff", "most of the wording is new"],
     ["3", "Watch the split", "wording falls, meaning holds"],
     ["4", "Measure the families", "the paper's result, one document"],
   ];
@@ -283,7 +283,7 @@ const note = (s, t) => s.addNotes(t);
     s.addText(cap, { x: x + 0.2, y: 5.72, w: 2.5, h: 0.34, fontFace: FONT, fontSize: 9.5, color: COL.muted, margin: 0, valign: "top", isTextBox: true });
   });
   banner(s, "Tabs 2\u20135 reproduce every headline number in this deck from the committed tables in experiments/ \u2014 RQ1, RQ2, RQ3 and the synthesis.", 6.3, 0.52);
-  note(s, "Switch to the browser here. Have the app already running with a news document loaded so nothing waits on SBERT. Offer to let the panel choose the document, or hit Roll a random document - the point is that we are not cherry-picking. Show the diff first, it is the most visceral moment, then press Measure the feature families: meaning stays near 0.9 while every style family sits at or below zero, which is the paper's headline reproduced live on a document chosen in the room.");
+  note(s, "Switch to the browser here. Have the app already running with a news document loaded so nothing waits on SBERT. Offer to let the panel choose the document, or hit Roll a random document - the point is that we are not cherry-picking. Show the diff first, it is the most visceral moment, then press Measure the feature families: meaning stays near 0.9 while every style family sits far below it, often with a few past zero - further than an unrelated document. That is the paper's headline reproduced live on a document chosen in the room.");
 }
 
 // ── 12. The paradox ──────────────────────────────────────────────

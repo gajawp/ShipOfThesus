@@ -24,9 +24,9 @@ module.exports = {
   "dash_sidebar.png":
     "The dashboard sidebar: dropdowns for domain, original author and paraphraser, a minimum-length slider, a button to roll a random document, and a searchable document picker.",
   "dash_diff.png":
-    "Word-level comparison of an original news summary and its third ChatGPT paraphrase. Deleted wording is shaded red, inserted wording green; almost every word is replaced.",
+    "Word-level comparison of an original news article (left) and its third ChatGPT paraphrase (right). Wording the original lost is shaded red, wording the paraphrase introduced green; only 31% of word types are shared.",
   "dash_families.png":
-    "Bar chart of retention by feature family for one document after three ChatGPT rounds. Meaning stays at 0.93 while every style family sits at or below zero and readability reaches -1.6.",
+    "Bar chart of retention by feature family for one document after three ChatGPT rounds. Meaning stays at 0.91 while every style family falls to 0.44 or below; sentence shape, lexical richness and readability drop below zero, readability to -1.6.",
   "pos_depth_shift.png":
     "Bar charts of part-of-speech share changes from T0 to T3 and mean dependency-tree depth per paraphraser. Each paraphraser shifts the mix in its own direction.",
 };
